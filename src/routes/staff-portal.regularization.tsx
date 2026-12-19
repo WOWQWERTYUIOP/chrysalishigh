@@ -26,10 +26,14 @@ export const Route = createFileRoute("/staff-portal/regularization")({
       { title: "Regularization Approvals — Chrysalis Staff Portal" },
       {
         name: "description",
-        content: "Review teacher attendance regularization requests and approve, decline or ask for more information.",
+        content:
+          "Review teacher attendance regularization requests and approve, decline or ask for more information.",
       },
       { property: "og:title", content: "Regularization Approvals — Chrysalis Staff Portal" },
-      { property: "og:description", content: "Approve or decline teacher attendance regularization requests." },
+      {
+        property: "og:description",
+        content: "Approve or decline teacher attendance regularization requests.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -48,7 +52,10 @@ function RegularizationApprovals() {
   const staffQ = useQuery({ queryKey: qk.staff, queryFn: listStaff, staleTime: 300_000 });
   const listQ = useQuery({ queryKey: qk.regularization, queryFn: () => listRegularizations() });
 
-  const staffById = useMemo(() => new Map((staffQ.data ?? []).map((s) => [s.id, s])), [staffQ.data]);
+  const staffById = useMemo(
+    () => new Map((staffQ.data ?? []).map((s) => [s.id, s])),
+    [staffQ.data],
+  );
 
   const decide = useMutation({
     mutationFn: (v: { id: string; status: string; hr_note: string | null }) =>
@@ -80,7 +87,9 @@ function RegularizationApprovals() {
       if (filter !== "all" && r.status !== filter) return false;
       if (!q) return true;
       const name = staffById.get(r.staff_id)?.full_name ?? "";
-      return name.toLowerCase().includes(q) || r.reason.toLowerCase().includes(q) || r.date.includes(q);
+      return (
+        name.toLowerCase().includes(q) || r.reason.toLowerCase().includes(q) || r.date.includes(q)
+      );
     });
   }, [rows, filter, search, staffById]);
 
@@ -99,7 +108,10 @@ function RegularizationApprovals() {
         <StatCard label="Info requested" value={counts.info_requested} />
       </div>
 
-      <SectionCard title="Filters" description="Filter by decision status or search by teacher, reason or date.">
+      <SectionCard
+        title="Filters"
+        description="Filter by decision status or search by teacher, reason or date."
+      >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Status">
             <Select value={filter} onChange={(e) => setFilter(e.target.value)}>
@@ -124,7 +136,10 @@ function RegularizationApprovals() {
         {listQ.isLoading ? (
           <LoadingRows rows={3} height={120} />
         ) : listQ.isError ? (
-          <ErrorState message={(listQ.error as Error)?.message} onRetry={() => void listQ.refetch()} />
+          <ErrorState
+            message={(listQ.error as Error)?.message}
+            onRetry={() => void listQ.refetch()}
+          />
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={ClipboardCheck}
@@ -160,7 +175,9 @@ function RegularizationApprovals() {
 
                 {r.email_body && (
                   <details className="mt-3 rounded-[14px] border border-line bg-paper-2/50 p-3">
-                    <summary className="cursor-pointer text-xs font-medium">View request sent to HR</summary>
+                    <summary className="cursor-pointer text-xs font-medium">
+                      View request sent to HR
+                    </summary>
                     <pre className="mono mt-2 whitespace-pre-wrap text-[11px] leading-relaxed text-[color:var(--ink-soft)]">
                       {r.email_body}
                     </pre>
@@ -181,13 +198,17 @@ function RegularizationApprovals() {
                     <div className="mt-3 flex flex-wrap items-center gap-3">
                       <PrimaryButton
                         loading={decide.isPending}
-                        onClick={() => decide.mutate({ id: r.id, status: "approved", hr_note: note || null })}
+                        onClick={() =>
+                          decide.mutate({ id: r.id, status: "approved", hr_note: note || null })
+                        }
                       >
                         <Check className="h-4 w-4" /> Approve
                       </PrimaryButton>
                       <GhostButton
                         disabled={decide.isPending}
-                        onClick={() => decide.mutate({ id: r.id, status: "declined", hr_note: note || null })}
+                        onClick={() =>
+                          decide.mutate({ id: r.id, status: "declined", hr_note: note || null })
+                        }
                       >
                         <X className="h-4 w-4" /> Decline
                       </GhostButton>

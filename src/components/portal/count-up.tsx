@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 
-export function CountUp({ to, duration = 900, suffix = "" }: { to: number; duration?: number; suffix?: string }) {
+export function CountUp({
+  to,
+  duration = 900,
+  suffix = "",
+}: {
+  to: number;
+  duration?: number;
+  suffix?: string;
+}) {
   const [value, setValue] = useState(0);
   useEffect(() => {
     let raf = 0;

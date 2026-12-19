@@ -74,7 +74,9 @@ export function CampusSelector({
             </div>
             <ul className="max-h-64 overflow-y-auto py-1">
               {filtered.length === 0 && (
-                <li className="px-4 py-3 text-sm text-[color:var(--ink-soft)]">No campuses match.</li>
+                <li className="px-4 py-3 text-sm text-[color:var(--ink-soft)]">
+                  No campuses match.
+                </li>
               )}
               {filtered.map((c) => {
                 const active = c.id === value;

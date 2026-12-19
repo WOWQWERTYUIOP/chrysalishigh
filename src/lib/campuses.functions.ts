@@ -1,14 +1,8 @@
-import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
+import { erpRepo } from "@/lib/storage/repository";
 
-export const listCampuses = createServerFn({ method: "GET" }).handler(async () => {
-  const supa = createClient<Database>(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
-  );
-  const { data, error } = await supa.from("campuses").select("id, name, slug").order("name");
-  if (error) throw error;
-  return data ?? [];
-});
+export async function listCampuses() {
+  const db = erpRepo.getDatabase();
+  return [...db.tables.campuses]
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((c) => ({ id: c.id, name: c.name, slug: c.slug }));
+}

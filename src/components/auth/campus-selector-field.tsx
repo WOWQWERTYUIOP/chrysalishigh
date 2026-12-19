@@ -1,16 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
 import { listCampuses } from "@/lib/campuses.functions";
 import { CampusSelector, type CampusOption } from "./campus-selector";
 
 export function useCampusesQuery() {
-  const listFn = useServerFn(listCampuses);
   return useQuery({
     queryKey: ["campuses"],
     queryFn: async () => {
       try {
-        return await listFn();
+        return await listCampuses();
       } catch (err) {
         if (import.meta.env.DEV) console.error("[campuses] Failed to load:", err);
         throw err;

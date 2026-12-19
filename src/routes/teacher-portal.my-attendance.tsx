@@ -32,10 +32,14 @@ export const Route = createFileRoute("/teacher-portal/my-attendance")({
       { title: "My Attendance — Chrysalis Teacher Portal" },
       {
         name: "description",
-        content: "Punch in and out, review working hours and track your monthly attendance summary.",
+        content:
+          "Punch in and out, review working hours and track your monthly attendance summary.",
       },
       { property: "og:title", content: "My Attendance — Chrysalis Teacher Portal" },
-      { property: "og:description", content: "Daily punch log, working hours and monthly attendance summary." },
+      {
+        property: "og:description",
+        content: "Daily punch log, working hours and monthly attendance summary.",
+      },
     ],
   }),
   component: MyAttendancePage,
@@ -134,7 +138,10 @@ function MyAttendancePage() {
             <div className="grid grid-cols-3 gap-4">
               <Meta label="Punch in" value={todayRow?.punch_in?.slice(0, 5) ?? "—"} />
               <Meta label="Punch out" value={todayRow?.punch_out?.slice(0, 5) ?? "—"} />
-              <Meta label="Hours" value={todayRow?.working_hours != null ? `${todayRow.working_hours}` : "—"} />
+              <Meta
+                label="Hours"
+                value={todayRow?.working_hours != null ? `${todayRow.working_hours}` : "—"}
+              />
             </div>
             <div className="ml-auto flex flex-wrap gap-3">
               <PrimaryButton
@@ -204,12 +211,16 @@ function MyAttendancePage() {
                   title={row ? `${date} · ${row.status}` : date}
                   className={cn(
                     "grid aspect-square place-items-center rounded-[10px] border border-line text-xs font-medium",
-                    row?.status === "present" && "border-transparent bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-                    row?.status === "late" && "border-transparent bg-amber-500/15 text-amber-600 dark:text-amber-400",
+                    row?.status === "present" &&
+                      "border-transparent bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+                    row?.status === "late" &&
+                      "border-transparent bg-amber-500/15 text-amber-600 dark:text-amber-400",
                     (row?.status === "half_day" || row?.status === "early_departure") &&
                       "border-transparent bg-sky-500/15 text-sky-600 dark:text-sky-400",
-                    row?.status === "absent" && "border-transparent bg-rose-500/15 text-rose-600 dark:text-rose-400",
-                    row?.status === "leave" && "border-transparent bg-violet-500/15 text-violet-600 dark:text-violet-400",
+                    row?.status === "absent" &&
+                      "border-transparent bg-rose-500/15 text-rose-600 dark:text-rose-400",
+                    row?.status === "leave" &&
+                      "border-transparent bg-violet-500/15 text-violet-600 dark:text-violet-400",
                   )}
                 >
                   {day}
@@ -225,9 +236,16 @@ function MyAttendancePage() {
           {rowsQ.isLoading ? (
             <LoadingRows rows={5} />
           ) : rowsQ.isError ? (
-            <ErrorState message={(rowsQ.error as Error)?.message} onRetry={() => void rowsQ.refetch()} />
+            <ErrorState
+              message={(rowsQ.error as Error)?.message}
+              onRetry={() => void rowsQ.refetch()}
+            />
           ) : rows.length === 0 ? (
-            <EmptyState icon={CalendarCheck} title="No attendance yet" description="Your punch records will appear here." />
+            <EmptyState
+              icon={CalendarCheck}
+              title="No attendance yet"
+              description="Your punch records will appear here."
+            />
           ) : (
             <TableWrap>
               <table className="w-full min-w-[560px] text-sm">
@@ -279,7 +297,9 @@ function MyAttendancePage() {
 function Meta({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--ink-soft)]">{label}</div>
+      <div className="mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--ink-soft)]">
+        {label}
+      </div>
       <div className="text-lg font-semibold tracking-tight">{value}</div>
     </div>
   );

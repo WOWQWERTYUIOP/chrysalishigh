@@ -31,8 +31,8 @@ type Search = { date?: string; reason?: string };
 
 export const Route = createFileRoute("/teacher-portal/regularization")({
   validateSearch: (search: Record<string, unknown>): Search => ({
-    date: typeof search['date'] === "string" ? (search['date'] as string) : undefined,
-    reason: typeof search['reason'] === "string" ? (search['reason'] as string) : undefined,
+    date: typeof search["date"] === "string" ? (search["date"] as string) : undefined,
+    reason: typeof search["reason"] === "string" ? (search["reason"] as string) : undefined,
   }),
   head: () => ({
     meta: [
@@ -42,7 +42,10 @@ export const Route = createFileRoute("/teacher-portal/regularization")({
         content: "Raise attendance regularization requests to HR and track their approval status.",
       },
       { property: "og:title", content: "Regularization — Chrysalis Teacher Portal" },
-      { property: "og:description", content: "Submit and track attendance regularization requests." },
+      {
+        property: "og:description",
+        content: "Submit and track attendance regularization requests.",
+      },
     ],
   }),
   component: RegularizationPage,
@@ -126,7 +129,8 @@ function RegularizationPage() {
   function validate() {
     const next: typeof errors = {};
     if (!date) next.date = "Pick the date you want regularized.";
-    if (explanation.trim().length < 20) next.explanation = "Please explain in at least a couple of sentences.";
+    if (explanation.trim().length < 20)
+      next.explanation = "Please explain in at least a couple of sentences.";
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -141,7 +145,10 @@ function RegularizationPage() {
         description="Raise a formal request when a punch record needs correcting. The HR-addressed note is generated for you."
       />
 
-      <SectionCard title="New request" description="Date, reason and explanation are required. Attach a document if you have one.">
+      <SectionCard
+        title="New request"
+        description="Date, reason and explanation are required. Attach a document if you have one."
+      >
         {meQ.isLoading ? (
           <LoadingRows rows={3} height={72} />
         ) : !staffId ? (
@@ -177,7 +184,12 @@ function RegularizationPage() {
             </Field>
 
             <Field label="Supporting document (optional)">
-              <FilePicker value={docs} onChange={setDocs} folder="regularization" label="Attach document" />
+              <FilePicker
+                value={docs}
+                onChange={setDocs}
+                folder="regularization"
+                label="Attach document"
+              />
             </Field>
 
             <Field label="Request preview (sent to HR)">
@@ -206,9 +218,16 @@ function RegularizationPage() {
           {listQ.isLoading ? (
             <LoadingRows rows={3} height={72} />
           ) : listQ.isError ? (
-            <ErrorState message={(listQ.error as Error)?.message} onRetry={() => void listQ.refetch()} />
+            <ErrorState
+              message={(listQ.error as Error)?.message}
+              onRetry={() => void listQ.refetch()}
+            />
           ) : requests.length === 0 ? (
-            <EmptyState icon={ClipboardCheck} title="No requests yet" description="Submitted requests will be listed here." />
+            <EmptyState
+              icon={ClipboardCheck}
+              title="No requests yet"
+              description="Submitted requests will be listed here."
+            />
           ) : (
             <ul className="space-y-3">
               {requests.map((r) => (

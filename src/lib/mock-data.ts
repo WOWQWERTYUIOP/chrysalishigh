@@ -146,11 +146,52 @@ export type Homework = {
 };
 
 export const homework: Homework[] = [
-  { id: "h1", subject: "Mathematics", teacher: "Ms. Priya Rao", title: "Quadratic Equations — Exercise 4.3", description: "Solve problems 1–15 from Exercise 4.3.", due: "2026-07-05", status: "pending", attachments: ["exercise-4.3.pdf"] },
-  { id: "h2", subject: "Science", teacher: "Mr. Arjun Nair", title: "Light — Reflection Lab Report", description: "Submit lab report on reflection experiment.", due: "2026-07-06", status: "pending" },
-  { id: "h3", subject: "English", teacher: "Mrs. Farah Sheikh", title: "The Merchant of Venice — Act I summary", description: "Write a 300-word summary of Act I.", due: "2026-07-08", status: "pending" },
-  { id: "h4", subject: "Social Studies", teacher: "Mr. Rajeev Kumar", title: "French Revolution — Map work", description: "Complete the map work on pages 42–43.", due: "2026-07-02", status: "submitted" },
-  { id: "h5", subject: "Hindi", teacher: "Mrs. Sunita Sharma", title: "अभ्यास पाठ 4", description: "पाठ 4 का सम्पूर्ण अभ्यास।", due: "2026-06-30", status: "submitted" },
+  {
+    id: "h1",
+    subject: "Mathematics",
+    teacher: "Ms. Priya Rao",
+    title: "Quadratic Equations — Exercise 4.3",
+    description: "Solve problems 1–15 from Exercise 4.3.",
+    due: "2026-07-05",
+    status: "pending",
+    attachments: ["exercise-4.3.pdf"],
+  },
+  {
+    id: "h2",
+    subject: "Science",
+    teacher: "Mr. Arjun Nair",
+    title: "Light — Reflection Lab Report",
+    description: "Submit lab report on reflection experiment.",
+    due: "2026-07-06",
+    status: "pending",
+  },
+  {
+    id: "h3",
+    subject: "English",
+    teacher: "Mrs. Farah Sheikh",
+    title: "The Merchant of Venice — Act I summary",
+    description: "Write a 300-word summary of Act I.",
+    due: "2026-07-08",
+    status: "pending",
+  },
+  {
+    id: "h4",
+    subject: "Social Studies",
+    teacher: "Mr. Rajeev Kumar",
+    title: "French Revolution — Map work",
+    description: "Complete the map work on pages 42–43.",
+    due: "2026-07-02",
+    status: "submitted",
+  },
+  {
+    id: "h5",
+    subject: "Hindi",
+    teacher: "Mrs. Sunita Sharma",
+    title: "अभ्यास पाठ 4",
+    description: "पाठ 4 का सम्पूर्ण अभ्यास।",
+    due: "2026-06-30",
+    status: "submitted",
+  },
 ];
 
 export const attendance = {
@@ -186,31 +227,49 @@ export const fees = {
   paid: 111000,
   outstanding: 37000,
   history: [
-    { id: "f1", label: "Term 1 tuition", amount: 55000, date: "2025-06-05", status: "Paid" as const },
-    { id: "f2", label: "Term 2 tuition", amount: 56000, date: "2025-11-08", status: "Paid" as const },
-    { id: "f3", label: "Transport — H1", amount: 12000, date: "2025-07-02", status: "Paid" as const },
-    { id: "f4", label: "Term 3 tuition", amount: 37000, date: "2026-08-01", status: "Due" as const },
+    {
+      id: "f1",
+      label: "Term 1 tuition",
+      amount: 55000,
+      date: "2025-06-05",
+      status: "Paid" as const,
+    },
+    {
+      id: "f2",
+      label: "Term 2 tuition",
+      amount: 56000,
+      date: "2025-11-08",
+      status: "Paid" as const,
+    },
+    {
+      id: "f3",
+      label: "Transport — H1",
+      amount: 12000,
+      date: "2025-07-02",
+      status: "Paid" as const,
+    },
+    {
+      id: "f4",
+      label: "Term 3 tuition",
+      amount: 37000,
+      date: "2026-08-01",
+      status: "Due" as const,
+    },
   ],
 };
 
 export const documents = {
-  "Bonafide Certificates": [
-    { id: "d1", name: "Bonafide — Feb 2026.pdf", date: "2026-02-18" },
-  ],
+  "Bonafide Certificates": [{ id: "d1", name: "Bonafide — Feb 2026.pdf", date: "2026-02-18" }],
   "Fee Receipts": [
     { id: "d2", name: "Receipt Term 2 tuition.pdf", date: "2025-11-08" },
     { id: "d3", name: "Receipt Term 1 tuition.pdf", date: "2025-06-05" },
   ],
-  "Circulars": [
+  Circulars: [
     { id: "d4", name: "Sports Day 2026.pdf", date: "2026-07-01" },
     { id: "d5", name: "Mid-term timetable.pdf", date: "2026-07-02" },
   ],
-  "Permission Letters": [
-    { id: "d6", name: "Field trip — Museum.pdf", date: "2026-06-20" },
-  ],
-  "Other": [
-    { id: "d7", name: "School diary policy.pdf", date: "2026-04-11" },
-  ],
+  "Permission Letters": [{ id: "d6", name: "Field trip — Museum.pdf", date: "2026-06-20" }],
+  Other: [{ id: "d7", name: "School diary policy.pdf", date: "2026-04-11" }],
 };
 
 export const events = [
@@ -222,10 +281,34 @@ export const events = [
 ];
 
 export const gallery = [
-  { id: "g1", title: "Founder's Day 2025", cover: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800", count: 42, date: "2025-11-14" },
-  { id: "g2", title: "Inter-house Basketball", cover: "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=800", count: 28, date: "2026-01-22" },
-  { id: "g3", title: "Science Exhibition", cover: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=800", count: 54, date: "2026-02-05" },
-  { id: "g4", title: "Republic Day", cover: "https://images.unsplash.com/photo-1583468982228-19f19164aee2?w=800", count: 33, date: "2026-01-26" },
+  {
+    id: "g1",
+    title: "Founder's Day 2025",
+    cover: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800",
+    count: 42,
+    date: "2025-11-14",
+  },
+  {
+    id: "g2",
+    title: "Inter-house Basketball",
+    cover: "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=800",
+    count: 28,
+    date: "2026-01-22",
+  },
+  {
+    id: "g3",
+    title: "Science Exhibition",
+    cover: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=800",
+    count: 54,
+    date: "2026-02-05",
+  },
+  {
+    id: "g4",
+    title: "Republic Day",
+    cover: "https://images.unsplash.com/photo-1583468982228-19f19164aee2?w=800",
+    count: 33,
+    date: "2026-01-26",
+  },
 ];
 
 export const cafeteria = {

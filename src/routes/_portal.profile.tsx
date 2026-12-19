@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { Award, BookOpen, Bus, FileText, User } from "lucide-react";
 import { Page, PageHeader } from "@/components/portal/page";
 import { BusWidget } from "@/components/portal/bus-widget";
-import { student, parents, emergency, transport, academic, achievements, documents } from "@/lib/mock-data";
+import { useLiveStudentTransport } from "@/lib/transport";
+import { student, parents, emergency, academic, achievements, documents } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 
@@ -33,22 +34,37 @@ function ProfilePage() {
     <Page>
       {/* Header */}
       <div className="card-surface mb-6 overflow-hidden">
-        <div className="relative h-32" style={{ background: `linear-gradient(135deg, ${hc}22, var(--paper-2))` }}>
-          <div className="absolute inset-0 opacity-40" style={{ background: `radial-gradient(circle at 20% 50%, ${hc}55, transparent 60%)` }} />
+        <div
+          className="relative h-32"
+          style={{ background: `linear-gradient(135deg, ${hc}22, var(--paper-2))` }}
+        >
+          <div
+            className="absolute inset-0 opacity-40"
+            style={{ background: `radial-gradient(circle at 20% 50%, ${hc}55, transparent 60%)` }}
+          />
         </div>
         <div className="flex flex-col gap-4 px-6 pb-6 sm:flex-row sm:items-end sm:gap-6">
-          <motion.div whileHover={{ scale: 1.03 }} transition={{ type: "spring", stiffness: 300 }} className="-mt-14 shrink-0">
+          <motion.div
+            whileHover={{ scale: 1.03 }}
+            transition={{ type: "spring", stiffness: 300 }}
+            className="-mt-14 shrink-0"
+          >
             <div
               className="grid h-28 w-28 place-items-center rounded-[24px] border-4 border-paper text-4xl font-bold text-white shadow-xl"
-              style={{ background: `linear-gradient(135deg, ${hc}, color-mix(in srgb, ${hc} 60%, black))` }}
+              style={{
+                background: `linear-gradient(135deg, ${hc}, color-mix(in srgb, ${hc} 60%, black))`,
+              }}
             >
-              {student.firstName[0]}{student.name.split(" ")[1][0]}
+              {student.firstName[0]}
+              {student.name.split(" ")[1][0]}
             </div>
           </motion.div>
           <div className="min-w-0 flex-1 pt-2">
             <h1 className="text-2xl font-semibold leading-tight tracking-tight">{student.name}</h1>
             <div className="mono mt-1 flex flex-wrap items-center gap-2 text-xs text-[color:var(--ink-soft)]">
-              <span>{student.className}-{student.section}</span>
+              <span>
+                {student.className}-{student.section}
+              </span>
               <span>·</span>
               <span>Roll {student.rollNo}</span>
               <span>·</span>
@@ -76,7 +92,9 @@ function ProfilePage() {
               onClick={() => setTab(t.key)}
               className={cn(
                 "relative inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition",
-                active ? "text-white" : "text-[color:var(--ink-soft)] hover:text-[color:var(--ink)]",
+                active
+                  ? "text-white"
+                  : "text-[color:var(--ink-soft)] hover:text-[color:var(--ink)]",
               )}
             >
               {active && (
@@ -93,7 +111,12 @@ function ProfilePage() {
         })}
       </div>
 
-      <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+      <motion.div
+        key={tab}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+      >
         {tab === "overview" && <Overview />}
         {tab === "parents" && <Parents />}
         {tab === "transport" && <Transport />}
@@ -123,14 +146,22 @@ function Overview() {
     <div className="grid gap-4 lg:grid-cols-3">
       <div className="card-surface p-6 lg:col-span-2">
         <PageHeader title="" subtitle="" />
-        <div className="mb-4 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">Personal details</div>
+        <div className="mb-4 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">
+          Personal details
+        </div>
         <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-          {fields.filter((f) => f.value).map((f) => (
-            <div key={f.label}>
-              <div className="text-[11px] uppercase tracking-wider text-[color:var(--ink-soft)]">{f.label}</div>
-              <div className={`mt-0.5 text-sm font-medium ${f.mono ? "mono" : ""}`}>{f.value}</div>
-            </div>
-          ))}
+          {fields
+            .filter((f) => f.value)
+            .map((f) => (
+              <div key={f.label}>
+                <div className="text-[11px] uppercase tracking-wider text-[color:var(--ink-soft)]">
+                  {f.label}
+                </div>
+                <div className={`mt-0.5 text-sm font-medium ${f.mono ? "mono" : ""}`}>
+                  {f.value}
+                </div>
+              </div>
+            ))}
         </div>
       </div>
       <div className="card-surface p-6">
@@ -139,7 +170,11 @@ function Overview() {
         </div>
         <div className="grid gap-2">
           {achievements.map((a) => (
-            <motion.div whileHover={{ rotate: -0.5, y: -2 }} key={a.id} className="rounded-[14px] border border-line bg-paper-2 p-3">
+            <motion.div
+              whileHover={{ rotate: -0.5, y: -2 }}
+              key={a.id}
+              className="rounded-[14px] border border-line bg-paper-2 p-3"
+            >
               <div className="text-sm font-medium">{a.title}</div>
               <div className="mono text-[11px] text-[color:var(--ink-soft)]">{a.year}</div>
             </motion.div>
@@ -158,11 +193,15 @@ function Parents() {
         <ParentCard title="Father" p={{ ...parents.father, employer: "" }} />
       </div>
       <div className="card-surface p-6">
-        <div className="mb-2 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">Home address</div>
+        <div className="mb-2 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">
+          Home address
+        </div>
         <div className="text-sm">{parents.address}</div>
       </div>
       <div className="card-surface p-6">
-        <div className="mb-3 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">Emergency contact</div>
+        <div className="mb-3 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">
+          Emergency contact
+        </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Name" value={emergency.name} />
           <Field label="Relation" value={emergency.relation} />
@@ -181,7 +220,9 @@ function ParentCard({ title, p }: { title: string; p: typeof parents.mother }) {
           <User className="h-5 w-5" strokeWidth={1.75} />
         </div>
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-[color:var(--ink-soft)]">{title}</div>
+          <div className="text-[11px] uppercase tracking-wider text-[color:var(--ink-soft)]">
+            {title}
+          </div>
           <div className="text-base font-semibold">{p.name}</div>
         </div>
       </div>
@@ -196,30 +237,43 @@ function ParentCard({ title, p }: { title: string; p: typeof parents.mother }) {
 }
 
 function Transport() {
+  const info = useLiveStudentTransport();
   return (
     <div className="grid gap-4">
       <BusWidget />
       <div className="grid gap-4 md:grid-cols-2">
         <div className="card-surface p-6">
-          <div className="mb-3 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">Pickup</div>
+          <div className="mb-3 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">
+            Pickup
+          </div>
           <div className="grid gap-3">
-            <Field label="Route" value={transport.route} mono />
-            <Field label="Location" value={transport.pickup.location} />
-            <Field label="Time" value={transport.pickup.time} mono />
-            <Field label="Driver" value={transport.driver} />
-            <Field label="Attendant" value={transport.attendant} />
-            <Field label="Attendant contact" value={transport.attendantContact} mono />
+            <Field
+              label="Route"
+              value={info.routeName ? `${info.route} · ${info.routeName}` : info.route}
+              mono
+            />
+            <Field label="Stop" value={info.pickupLocation} />
+            <Field label="Time" value={info.pickupTime} mono />
+            <Field label="Driver" value={info.driver} />
+            <Field label="Attendant" value={info.attendant} />
+            <Field label="Attendant contact" value={info.attendantContact} mono />
           </div>
         </div>
         <div className="card-surface p-6">
-          <div className="mb-3 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">Drop</div>
+          <div className="mb-3 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">
+            Drop
+          </div>
           <div className="grid gap-3">
-            <Field label="Route" value={transport.route} mono />
-            <Field label="Location" value={transport.drop.location} />
-            <Field label="Time" value={transport.drop.time} mono />
-            <Field label="Driver" value={transport.driver} />
-            <Field label="Attendant" value={transport.attendant} />
-            <Field label="Attendant contact" value={transport.attendantContact} mono />
+            <Field
+              label="Route"
+              value={info.routeName ? `${info.route} · ${info.routeName}` : info.route}
+              mono
+            />
+            <Field label="Stop" value={info.dropLocation} />
+            <Field label="Time" value={info.dropTime} mono />
+            <Field label="Driver" value={info.driver} />
+            <Field label="Attendant" value={info.attendant} />
+            <Field label="Attendant contact" value={info.attendantContact} mono />
           </div>
         </div>
       </div>
@@ -228,32 +282,53 @@ function Transport() {
 }
 
 function Documents() {
-  const submitted = ["Aadhaar copy", "Birth certificate", "Previous school TC", "Passport-size photo"];
+  const submitted = [
+    "Aadhaar copy",
+    "Birth certificate",
+    "Previous school TC",
+    "Passport-size photo",
+  ];
   const pending = ["Immunisation record", "Medical form 2026"];
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <div className="card-surface p-6">
-        <div className="mb-3 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">Submitted</div>
+        <div className="mb-3 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">
+          Submitted
+        </div>
         <ul className="grid gap-2">
           {submitted.map((d) => (
-            <li key={d} className="flex items-center gap-3 rounded-[12px] border border-line bg-paper-2 px-4 py-2.5">
-              <span className="mono rounded-full bg-[color-mix(in_srgb,var(--emerald)_15%,transparent)] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[color:var(--emerald)]">Submitted</span>
+            <li
+              key={d}
+              className="flex items-center gap-3 rounded-[12px] border border-line bg-paper-2 px-4 py-2.5"
+            >
+              <span className="mono rounded-full bg-[color-mix(in_srgb,var(--emerald)_15%,transparent)] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[color:var(--emerald)]">
+                Submitted
+              </span>
               <span className="text-sm">{d}</span>
             </li>
           ))}
         </ul>
       </div>
       <div className="card-surface p-6">
-        <div className="mb-3 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">Pending</div>
+        <div className="mb-3 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">
+          Pending
+        </div>
         <ul className="grid gap-2">
           {pending.map((d) => (
-            <li key={d} className="flex items-center gap-3 rounded-[12px] border border-line bg-paper-2 px-4 py-2.5">
-              <span className="mono rounded-full bg-[color-mix(in_srgb,var(--ember)_15%,transparent)] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[color:var(--ember)]">Pending</span>
+            <li
+              key={d}
+              className="flex items-center gap-3 rounded-[12px] border border-line bg-paper-2 px-4 py-2.5"
+            >
+              <span className="mono rounded-full bg-[color-mix(in_srgb,var(--ember)_15%,transparent)] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[color:var(--ember)]">
+                Pending
+              </span>
               <span className="text-sm">{d}</span>
             </li>
           ))}
         </ul>
-        <div className="mono mt-4 text-[11px] text-[color:var(--ink-soft)]">Total files in portal: {Object.values(documents).flat().length}</div>
+        <div className="mono mt-4 text-[11px] text-[color:var(--ink-soft)]">
+          Total files in portal: {Object.values(documents).flat().length}
+        </div>
       </div>
     </div>
   );
@@ -262,7 +337,9 @@ function Documents() {
 function Academic() {
   return (
     <div className="card-surface p-6">
-      <div className="mb-4 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">Academic details</div>
+      <div className="mb-4 text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-soft)]">
+        Academic details
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="First language" value={academic.firstLanguage} />
         <Field label="Second language" value={academic.secondLanguage} />
@@ -277,7 +354,9 @@ function Academic() {
 function Field({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div>
-      <div className="text-[11px] uppercase tracking-wider text-[color:var(--ink-soft)]">{label}</div>
+      <div className="text-[11px] uppercase tracking-wider text-[color:var(--ink-soft)]">
+        {label}
+      </div>
       <div className={`mt-0.5 text-sm font-medium ${mono ? "mono" : ""}`}>{value}</div>
     </div>
   );

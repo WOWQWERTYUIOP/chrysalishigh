@@ -3,10 +3,12 @@
  * (--paper / --line / --signal / --ink) so light and dark mode both work
  * without any hardcoded colours.
  */
-import type { ReactNode } from "react";
+import { isValidElement, useEffect, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Inbox, Loader2, Paperclip, X, type LucideIcon } from "lucide-react";
+import { Inbox, Loader2, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { StoredAttachmentMeta } from "@/lib/storage/types";
+import { HomeworkAttachmentList } from "./homework-attachments";
 
 export function SectionCard({
   title,
@@ -29,7 +31,9 @@ export function SectionCard({
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
           <div>
             {title && <h2 className="text-sm font-semibold tracking-tight">{title}</h2>}
-            {description && <p className="mt-0.5 text-xs text-[color:var(--ink-soft)]">{description}</p>}
+            {description && (
+              <p className="mt-0.5 text-xs text-[color:var(--ink-soft)]">{description}</p>
+            )}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
@@ -69,7 +73,9 @@ export function StatCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="mono text-[10px] uppercase tracking-[0.16em] text-[color:var(--ink-soft)]">{label}</div>
+          <div className="mono text-[10px] uppercase tracking-[0.16em] text-[color:var(--ink-soft)]">
+            {label}
+          </div>
           <div className="mt-1.5 text-2xl font-semibold tracking-tight">{value}</div>
           {hint && <div className="mt-1 truncate text-xs text-[color:var(--ink-soft)]">{hint}</div>}
         </div>
@@ -182,13 +188,24 @@ export function StatusPill({ status, children }: { status: string; children?: Re
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize",
+        "inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize",
         STATUS_TONES[status] ?? "bg-paper-2 text-[color:var(--ink-soft)]",
       )}
     >
       {children ?? status.replace(/_/g, " ")}
     </span>
   );
+}
+
+export function useEscapeKey(active: boolean, onClose: () => void) {
+  useEffect(() => {
+    if (!active) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [active, onClose]);
 }
 
 /* ------------------------------ form controls ------------------------------ */
@@ -232,11 +249,18 @@ export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
 }
 
 export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea {...props} className={cn(controlClass, "min-h-28 resize-y leading-relaxed", props.className)} />;
+  return (
+    <textarea
+      {...props}
+      className={cn(controlClass, "min-h-28 resize-y leading-relaxed", props.className)}
+    />
+  );
 }
 
 export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={cn(controlClass, "appearance-none pr-8", props.className)} />;
+  return (
+    <select {...props} className={cn(controlClass, "appearance-none pr-8", props.className)} />
+  );
 }
 
 export function PrimaryButton({
@@ -284,47 +308,21 @@ export function AttachmentList({
   items,
   onRemove,
 }: {
-  items: { name: string; url: string }[];
+  items: StoredAttachmentMeta[];
   onRemove?: (index: number) => void;
 }) {
-  if (!items.length) return null;
-  return (
-    <ul className="mt-2 flex flex-wrap gap-2">
-      {items.map((a, i) => (
-        <li
-          key={`${a.url}-${i}`}
-          className="inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-paper-2 px-3 py-1.5 text-xs"
-        >
-          <Paperclip className="h-3.5 w-3.5 shrink-0 text-[color:var(--signal)]" />
-          <a
-            href={a.url}
-            target="_blank"
-            rel="noreferrer"
-            className="truncate underline-offset-2 hover:underline"
-            title={a.name}
-          >
-            {a.name}
-          </a>
-          {onRemove && (
-            <button
-              type="button"
-              onClick={() => onRemove(i)}
-              aria-label={`Remove ${a.name}`}
-              className="text-[color:var(--ink-soft)] hover:text-destructive"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
+  return <HomeworkAttachmentList items={items} onRemove={onRemove} />;
 }
 
 export function TableWrap({ children }: { children: ReactNode }) {
+  const isExplicitTable = isValidElement(children) && children.type === "table";
   return (
     <div className="overflow-x-auto rounded-[14px] border border-line">
-      <table className="w-full min-w-[640px] border-collapse text-sm">{children}</table>
+      {isExplicitTable ? (
+        children
+      ) : (
+        <table className="w-full min-w-[640px] border-collapse text-sm">{children}</table>
+      )}
     </div>
   );
 }
@@ -343,11 +341,18 @@ export function Th({ children, className }: { children: ReactNode; className?: s
   );
 }
 
-export function Td({ children, className, colSpan }: { children: ReactNode; className?: string; colSpan?: number }) {
+export function Td({
+  children,
+  className,
+  colSpan,
+}: {
+  children: ReactNode;
+  className?: string;
+  colSpan?: number;
+}) {
   return (
     <td colSpan={colSpan} className={cn("border-t border-line px-4 py-3 align-middle", className)}>
       {children}
     </td>
   );
 }
-

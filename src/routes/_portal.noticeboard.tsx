@@ -30,10 +30,14 @@ export const Route = createFileRoute("/_portal/noticeboard")({
       { title: "Noticeboard — Chrysalis Connect" },
       {
         name: "description",
-        content: "Announcements, circulars and class updates published by Chrysalis High, newest first.",
+        content:
+          "Announcements, circulars and class updates published by Chrysalis High, newest first.",
       },
       { property: "og:title", content: "Noticeboard — Chrysalis Connect" },
-      { property: "og:description", content: "School-wide and class-specific announcements in one feed." },
+      {
+        property: "og:description",
+        content: "School-wide and class-specific announcements in one feed.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -74,7 +78,7 @@ function NoticeboardPage() {
 
   const noticesQ = useQuery({
     queryKey: qk.notices,
-    queryFn: listNotices,
+    queryFn: () => listNotices(),
     refetchInterval: 30_000,
     refetchOnWindowFocus: true,
   });
@@ -106,7 +110,11 @@ function NoticeboardPage() {
   const unreadCount = mine.filter((n) => !readSet.has(n.id)).length;
 
   const markAll = useMutation({
-    mutationFn: () => markAllNoticesRead(mine.map((n) => n.id), studentId!),
+    mutationFn: () =>
+      markAllNoticesRead(
+        mine.map((n) => n.id),
+        studentId!,
+      ),
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.noticeReads(studentId ?? undefined) }),
   });
 
@@ -115,7 +123,9 @@ function NoticeboardPage() {
       .filter((n) =>
         scope === "all" ? true : scope === "unread" ? !readSet.has(n.id) : n.scope === scope,
       )
-      .filter((n) => (q ? `${n.title} ${n.body ?? ""}`.toLowerCase().includes(q.toLowerCase()) : true))
+      .filter((n) =>
+        q ? `${n.title} ${n.body ?? ""}`.toLowerCase().includes(q.toLowerCase()) : true,
+      )
       .sort(
         (a, b) =>
           Number(b.pinned) - Number(a.pinned) ||
@@ -170,9 +180,16 @@ function NoticeboardPage() {
       {loading ? (
         <LoadingRows rows={5} height={88} />
       ) : noticesQ.isError ? (
-        <ErrorState message={(noticesQ.error as Error)?.message} onRetry={() => void noticesQ.refetch()} />
+        <ErrorState
+          message={(noticesQ.error as Error)?.message}
+          onRetry={() => void noticesQ.refetch()}
+        />
       ) : visible.length === 0 ? (
-        <EmptyState icon={Megaphone} title="No notices" description="Nothing has been published for you yet." />
+        <EmptyState
+          icon={Megaphone}
+          title="No notices"
+          description="Nothing has been published for you yet."
+        />
       ) : (
         <div className="space-y-3">
           <AnimatePresence initial={false}>
@@ -217,7 +234,10 @@ function NoticeboardPage() {
                         {unread && <StatusPill status="absent">unread</StatusPill>}
                       </div>
                       <p
-                        className={cn("mt-1 text-sm text-[color:var(--ink-soft)]", !open && "line-clamp-2")}
+                        className={cn(
+                          "mt-1 text-sm text-[color:var(--ink-soft)]",
+                          !open && "line-clamp-2",
+                        )}
                       >
                         {n.body}
                       </p>
@@ -225,7 +245,9 @@ function NoticeboardPage() {
                         {n.author_name ?? "School office"} · {roleLabel(n.author_role)} ·{" "}
                         {relative(n.published_at ?? n.created_at)}
                       </div>
-                      {open && n.attachments?.length ? <AttachmentList items={n.attachments} /> : null}
+                      {open && n.attachments?.length ? (
+                        <AttachmentList items={n.attachments} />
+                      ) : null}
                     </div>
                   </button>
                 </motion.article>

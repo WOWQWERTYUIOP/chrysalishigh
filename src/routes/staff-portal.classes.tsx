@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Plus, Trash2, Loader2, School, Users } from "lucide-react";
 import { listCampusClasses, createClass, deleteClass } from "@/lib/staff-admin.functions";
@@ -13,19 +12,16 @@ export const Route = createFileRoute("/staff-portal/classes")({
 
 function ClassesPage() {
   const qc = useQueryClient();
-  const listFn = useServerFn(listCampusClasses);
-  const createFn = useServerFn(createClass);
-  const deleteFn = useServerFn(deleteClass);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ["staff-classes"],
-    queryFn: () => listFn({ data: {} }),
+    queryFn: () => listCampusClasses({ data: {} }),
     staleTime: 30_000,
   });
 
   const createMut = useMutation({
-    mutationFn: (payload: any) => createFn({ data: payload }),
+    mutationFn: (payload: any) => createClass({ data: payload }),
     onSuccess: () => {
       toast.success("Class created.");
       qc.invalidateQueries({ queryKey: ["staff-classes"] });
@@ -36,7 +32,7 @@ function ClassesPage() {
   });
 
   const deleteMut = useMutation({
-    mutationFn: (classId: string) => deleteFn({ data: { classId } }),
+    mutationFn: (classId: string) => deleteClass({ data: { classId } }),
     onSuccess: () => {
       toast.success("Class deleted.");
       qc.invalidateQueries({ queryKey: ["staff-classes"] });
@@ -64,12 +60,18 @@ function ClassesPage() {
       <div className="rounded-[20px] border border-line bg-paper">
         {isLoading ? (
           <div className="p-6 space-y-2">
-            {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-14 animate-pulse rounded-[10px] bg-paper-2" />)}
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-14 animate-pulse rounded-[10px] bg-paper-2" />
+            ))}
           </div>
         ) : (data?.classes?.length ?? 0) === 0 ? (
           <div className="p-10 text-center">
-            <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-full bg-paper-2"><School className="h-4 w-4 text-[color:var(--ink-soft)]" /></div>
-            <div className="text-sm text-[color:var(--ink-soft)]">No classes yet. Click "Add class" to create one.</div>
+            <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-full bg-paper-2">
+              <School className="h-4 w-4 text-[color:var(--ink-soft)]" />
+            </div>
+            <div className="text-sm text-[color:var(--ink-soft)]">
+              No classes yet. Click "Add class" to create one.
+            </div>
           </div>
         ) : (
           <ul className="divide-y divide-line">
@@ -80,16 +82,26 @@ function ClassesPage() {
                     <School className="h-4 w-4 text-[color:var(--signal)]" />
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold">Grade {c.grade} · Section {c.section}</div>
+                    <div className="truncate text-sm font-semibold">
+                      Grade {c.grade} · Section {c.section}
+                    </div>
                     <div className="mt-0.5 flex items-center gap-3 text-xs text-[color:var(--ink-soft)]">
                       {c.subject ? <span>{c.subject}</span> : null}
-                      <span className="inline-flex items-center gap-1"><Users className="h-3 w-3" /> {c.student_count}</span>
-                      {c.teacher_name ? <span>Teacher: {c.teacher_name}</span> : <span>No teacher assigned</span>}
+                      <span className="inline-flex items-center gap-1">
+                        <Users className="h-3 w-3" /> {c.student_count}
+                      </span>
+                      {c.teacher_name ? (
+                        <span>Teacher: {c.teacher_name}</span>
+                      ) : (
+                        <span>No teacher assigned</span>
+                      )}
                     </div>
                   </div>
                 </div>
                 <button
-                  onClick={() => { if (confirm(`Delete Grade ${c.grade} · ${c.section}?`)) deleteMut.mutate(c.id); }}
+                  onClick={() => {
+                    if (confirm(`Delete Grade ${c.grade} · ${c.section}?`)) deleteMut.mutate(c.id);
+                  }}
                   disabled={deleteMut.isPending}
                   className="rounded-[10px] border border-line p-2 text-[color:var(--ink-soft)] hover:border-red-500 hover:text-red-500 disabled:opacity-50"
                   aria-label="Delete"
@@ -102,31 +114,87 @@ function ClassesPage() {
         )}
       </div>
 
-      {dialogOpen ? <CreateClassDialog onClose={() => setDialogOpen(false)} onSubmit={(v) => createMut.mutate(v)} pending={createMut.isPending} /> : null}
+      {dialogOpen ? (
+        <CreateClassDialog
+          onClose={() => setDialogOpen(false)}
+          onSubmit={(v) => createMut.mutate(v)}
+          pending={createMut.isPending}
+        />
+      ) : null}
     </div>
   );
 }
 
-function CreateClassDialog({ onClose, onSubmit, pending }: { onClose: () => void; onSubmit: (v: any) => void; pending: boolean }) {
+function CreateClassDialog({
+  onClose,
+  onSubmit,
+  pending,
+}: {
+  onClose: () => void;
+  onSubmit: (v: any) => void;
+  pending: boolean;
+}) {
   const [grade, setGrade] = useState("");
   const [section, setSection] = useState("");
   const [subject, setSubject] = useState("");
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-      <div className="w-full max-w-md rounded-[20px] border border-line bg-paper p-6" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md rounded-[20px] border border-line bg-paper p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
         <h3 className="text-lg font-semibold tracking-tight">Add class</h3>
         <form
           className="mt-5 space-y-3"
-          onSubmit={(e) => { e.preventDefault(); onSubmit({ grade, section, subject: subject || undefined }); }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit({ grade, section, subject: subject || undefined });
+          }}
         >
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Grade"><input required value={grade} onChange={(e) => setGrade(e.target.value)} className={inputCls} placeholder="e.g. 10" /></Field>
-            <Field label="Section"><input required value={section} onChange={(e) => setSection(e.target.value)} className={inputCls} placeholder="e.g. A" /></Field>
+            <Field label="Grade">
+              <input
+                required
+                value={grade}
+                onChange={(e) => setGrade(e.target.value)}
+                className={inputCls}
+                placeholder="e.g. 10"
+              />
+            </Field>
+            <Field label="Section">
+              <input
+                required
+                value={section}
+                onChange={(e) => setSection(e.target.value)}
+                className={inputCls}
+                placeholder="e.g. A"
+              />
+            </Field>
           </div>
-          <Field label="Subject (optional)"><input value={subject} onChange={(e) => setSubject(e.target.value)} className={inputCls} placeholder="e.g. Homeroom" /></Field>
+          <Field label="Subject (optional)">
+            <input
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              className={inputCls}
+              placeholder="e.g. Homeroom"
+            />
+          </Field>
           <div className="mt-6 flex justify-end gap-2">
-            <button type="button" onClick={onClose} className="rounded-[12px] border border-line px-4 py-2 text-sm">Cancel</button>
-            <button type="submit" disabled={pending} className="inline-flex items-center gap-2 rounded-[12px] bg-[color:var(--signal)] px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-[12px] border border-line px-4 py-2 text-sm"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={pending}
+              className="inline-flex items-center gap-2 rounded-[12px] bg-[color:var(--signal)] px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            >
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Create
             </button>
           </div>
@@ -136,7 +204,8 @@ function CreateClassDialog({ onClose, onSubmit, pending }: { onClose: () => void
   );
 }
 
-const inputCls = "w-full rounded-[10px] border border-line bg-paper-2 px-3 py-2 text-sm outline-none focus:border-[color:var(--signal)]";
+const inputCls =
+  "w-full rounded-[10px] border border-line bg-paper-2 px-3 py-2 text-sm outline-none focus:border-[color:var(--signal)]";
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">

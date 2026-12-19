@@ -6,7 +6,10 @@ import { motion } from "framer-motion";
  */
 export function SoftAurora({ className = "" }: { className?: string }) {
   return (
-    <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden>
+    <div
+      className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
+      aria-hidden
+    >
       <div className="absolute inset-0 bg-gradient-to-br from-[#EEF3FF] via-[#F0FBF6] to-[#F3EFFF] dark:from-[#101a33] dark:via-[#0e2a24] dark:to-[#1a1330]" />
       <motion.div
         className="aurora-blob absolute -top-24 -left-16 h-[420px] w-[420px] rounded-full opacity-70 blur-3xl"

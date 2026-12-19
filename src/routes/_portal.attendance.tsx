@@ -17,7 +17,13 @@ import {
   Td,
   Th,
 } from "@/components/portal/ui-kit";
-import { ACADEMIC_YEAR, getMyIdentity, listAttendance, qk, type AttendanceDay } from "@/lib/school-api";
+import {
+  ACADEMIC_YEAR,
+  getMyIdentity,
+  listAttendance,
+  qk,
+  type AttendanceDay,
+} from "@/lib/school-api";
 
 export const Route = createFileRoute("/_portal/attendance")({
   head: () => ({
@@ -25,10 +31,14 @@ export const Route = createFileRoute("/_portal/attendance")({
       { title: "Attendance — Chrysalis Connect" },
       {
         name: "description",
-        content: "Daily attendance record with monthly breakdown, overall percentage and recent history.",
+        content:
+          "Daily attendance record with monthly breakdown, overall percentage and recent history.",
       },
       { property: "og:title", content: "Attendance — Chrysalis Connect" },
-      { property: "og:description", content: "Track presence month by month across the academic year." },
+      {
+        property: "og:description",
+        content: "Track presence month by month across the academic year.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -37,7 +47,10 @@ export const Route = createFileRoute("/_portal/attendance")({
 });
 
 const MONTH_LABEL = (key: string) =>
-  new Date(`${key}-01T00:00:00Z`).toLocaleDateString(undefined, { month: "short", timeZone: "UTC" });
+  new Date(`${key}-01T00:00:00Z`).toLocaleDateString(undefined, {
+    month: "short",
+    timeZone: "UTC",
+  });
 
 type MonthRow = { key: string; month: string; present: number; absent: number; late: number };
 
@@ -117,11 +130,15 @@ function AttendancePage() {
             <div className="card-surface flex items-center gap-6 p-6 lg:col-span-1">
               <Ring value={overall} />
               <div>
-                <div className="text-[11px] uppercase tracking-wider text-[color:var(--ink-soft)]">Overall</div>
+                <div className="text-[11px] uppercase tracking-wider text-[color:var(--ink-soft)]">
+                  Overall
+                </div>
                 <div className="mono mt-1 text-[40px] font-semibold leading-none">
                   <CountUp to={overall} suffix="%" />
                 </div>
-                <div className="mt-2 text-xs text-[color:var(--ink-soft)]">Academic year {ACADEMIC_YEAR}</div>
+                <div className="mt-2 text-xs text-[color:var(--ink-soft)]">
+                  Academic year {ACADEMIC_YEAR}
+                </div>
               </div>
             </div>
 
@@ -190,7 +207,11 @@ function AttendancePage() {
                     return (
                       <tr key={r.id}>
                         <Td className="font-medium">
-                          {d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+                          {d.toLocaleDateString(undefined, {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
                         </Td>
                         <Td>{d.toLocaleDateString(undefined, { weekday: "long" })}</Td>
                         <Td>
@@ -223,7 +244,14 @@ function Ring({ value }: { value: number }) {
   const c = 2 * Math.PI * r;
   return (
     <svg width="140" height="140" viewBox="0 0 140 140" className="shrink-0" aria-hidden="true">
-      <circle cx="70" cy="70" r={r} strokeWidth="10" className="stroke-[color:var(--line)]" fill="none" />
+      <circle
+        cx="70"
+        cy="70"
+        r={r}
+        strokeWidth="10"
+        className="stroke-[color:var(--line)]"
+        fill="none"
+      />
       <motion.circle
         cx="70"
         cy="70"

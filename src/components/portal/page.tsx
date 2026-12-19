@@ -14,11 +14,21 @@ export function Page({ children }: { children: ReactNode }) {
   );
 }
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  actions,
+}: {
+  title: string;
+  subtitle?: string;
+  actions?: ReactNode;
+}) {
   return (
     <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
       <div className="min-w-0">
-        <h1 className="truncate text-[28px] font-semibold leading-tight tracking-tight sm:text-[32px]">{title}</h1>
+        <h1 className="truncate text-[28px] font-semibold leading-tight tracking-tight sm:text-[32px]">
+          {title}
+        </h1>
         {subtitle && <p className="mt-1.5 text-sm text-[color:var(--ink-soft)]">{subtitle}</p>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
@@ -26,7 +36,13 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   );
 }
 
-export function StaggerGrid({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function StaggerGrid({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <motion.div
       initial="hidden"
@@ -39,10 +55,19 @@ export function StaggerGrid({ children, className = "" }: { children: ReactNode;
   );
 }
 
-export function StaggerItem({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function StaggerItem({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <motion.div
-      variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } } }}
+      variants={{
+        hidden: { opacity: 0, y: 12 },
+        show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } },
+      }}
       className={className}
     >
       {children}

@@ -9,73 +9,132 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TeacherPortalRouteImport } from './routes/teacher-portal'
-import { Route as TeacherRouteImport } from './routes/teacher'
-import { Route as StaffPortalRouteImport } from './routes/staff-portal'
-import { Route as StaffRouteImport } from './routes/staff'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as PortalRouteImport } from './routes/_portal'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as TeacherPortalIndexRouteImport } from './routes/teacher-portal.index'
-import { Route as StaffPortalIndexRouteImport } from './routes/staff-portal.index'
-import { Route as TeacherPortalTimetableRouteImport } from './routes/teacher-portal.timetable'
-import { Route as TeacherPortalStudentsRouteImport } from './routes/teacher-portal.students'
-import { Route as TeacherPortalRegularizationRouteImport } from './routes/teacher-portal.regularization'
-import { Route as TeacherPortalPupaRouteImport } from './routes/teacher-portal.pupa'
-import { Route as TeacherPortalProfileRouteImport } from './routes/teacher-portal.profile'
-import { Route as TeacherPortalPlannerRouteImport } from './routes/teacher-portal.planner'
-import { Route as TeacherPortalNoticesRouteImport } from './routes/teacher-portal.notices'
-import { Route as TeacherPortalMyAttendanceRouteImport } from './routes/teacher-portal.my-attendance'
-import { Route as TeacherPortalHomeworkRouteImport } from './routes/teacher-portal.homework'
-import { Route as TeacherPortalClassesRouteImport } from './routes/teacher-portal.classes'
-import { Route as TeacherPortalCalendarRouteImport } from './routes/teacher-portal.calendar'
-import { Route as TeacherPortalAttendanceRouteImport } from './routes/teacher-portal.attendance'
-import { Route as StaffPortalTimetableRouteImport } from './routes/staff-portal.timetable'
-import { Route as StaffPortalTeachersRouteImport } from './routes/staff-portal.teachers'
-import { Route as StaffPortalTeacherAttendanceRouteImport } from './routes/staff-portal.teacher-attendance'
-import { Route as StaffPortalStudentsRouteImport } from './routes/staff-portal.students'
-import { Route as StaffPortalRegularizationRouteImport } from './routes/staff-portal.regularization'
-import { Route as StaffPortalProfileRouteImport } from './routes/staff-portal.profile'
-import { Route as StaffPortalNoticesRouteImport } from './routes/staff-portal.notices'
-import { Route as StaffPortalMasterDataRouteImport } from './routes/staff-portal.master-data'
-import { Route as StaffPortalHomeworkRouteImport } from './routes/staff-portal.homework'
-import { Route as StaffPortalClassesRouteImport } from './routes/staff-portal.classes'
-import { Route as StaffPortalAttendanceRouteImport } from './routes/staff-portal.attendance'
-import { Route as PortalTimetableRouteImport } from './routes/_portal.timetable'
-import { Route as PortalSettingsRouteImport } from './routes/_portal.settings'
-import { Route as PortalReportCardsRouteImport } from './routes/_portal.report-cards'
-import { Route as PortalProfileRouteImport } from './routes/_portal.profile'
-import { Route as PortalNoticeboardRouteImport } from './routes/_portal.noticeboard'
-import { Route as PortalHomeworkRouteImport } from './routes/_portal.homework'
-import { Route as PortalGalleryRouteImport } from './routes/_portal.gallery'
-import { Route as PortalFeesRouteImport } from './routes/_portal.fees'
-import { Route as PortalDocumentsRouteImport } from './routes/_portal.documents'
-import { Route as PortalDiaryRouteImport } from './routes/_portal.diary'
-import { Route as PortalDashboardRouteImport } from './routes/_portal.dashboard'
-import { Route as PortalCalendarRouteImport } from './routes/_portal.calendar'
-import { Route as PortalCafeteriaRouteImport } from './routes/_portal.cafeteria'
-import { Route as PortalBusRouteImport } from './routes/_portal.bus'
-import { Route as PortalAttendanceRouteImport } from './routes/_portal.attendance'
+import { Route as PortalRouteImport } from './routes/_portal'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CeoRouteImport } from './routes/ceo'
+import { Route as CeoPortalRouteImport } from './routes/ceo-portal'
+import { Route as HrRouteImport } from './routes/hr'
+import { Route as HrPortalRouteImport } from './routes/hr-portal'
+import { Route as ParentRouteImport } from './routes/parent'
+import { Route as ParentPortalRouteImport } from './routes/parent-portal'
+import { Route as SecurityRouteImport } from './routes/security'
+import { Route as SecurityPortalRouteImport } from './routes/security-portal'
+import { Route as StaffRouteImport } from './routes/staff'
+import { Route as StaffPortalRouteImport } from './routes/staff-portal'
+import { Route as TeacherRouteImport } from './routes/teacher'
+import { Route as TeacherPortalRouteImport } from './routes/teacher-portal'
 import { Route as PortalAcademicsRouteImport } from './routes/_portal.academics'
+import { Route as PortalAttendanceRouteImport } from './routes/_portal.attendance'
+import { Route as PortalBusRouteImport } from './routes/_portal.bus'
+import { Route as PortalCafeteriaRouteImport } from './routes/_portal.cafeteria'
+import { Route as PortalCalendarRouteImport } from './routes/_portal.calendar'
+import { Route as PortalDashboardRouteImport } from './routes/_portal.dashboard'
+import { Route as PortalDiaryRouteImport } from './routes/_portal.diary'
+import { Route as PortalDocumentsRouteImport } from './routes/_portal.documents'
+import { Route as PortalFeesRouteImport } from './routes/_portal.fees'
+import { Route as PortalGalleryRouteImport } from './routes/_portal.gallery'
+import { Route as PortalHomeworkRouteImport } from './routes/_portal.homework'
+import { Route as PortalNoticeboardRouteImport } from './routes/_portal.noticeboard'
+import { Route as PortalProfileRouteImport } from './routes/_portal.profile'
+import { Route as PortalReportCardsRouteImport } from './routes/_portal.report-cards'
+import { Route as PortalSettingsRouteImport } from './routes/_portal.settings'
+import { Route as PortalTimetableRouteImport } from './routes/_portal.timetable'
+import { Route as CeoPortalIndexRouteImport } from './routes/ceo-portal.index'
+import { Route as CeoPortalBranchesRouteImport } from './routes/ceo-portal.branches'
+import { Route as CeoPortalCalendarRouteImport } from './routes/ceo-portal.calendar'
+import { Route as CeoPortalFinanceRouteImport } from './routes/ceo-portal.finance'
+import { Route as CeoPortalOperationsRouteImport } from './routes/ceo-portal.operations'
+import { Route as CeoPortalProfileRouteImport } from './routes/ceo-portal.profile'
+import { Route as CeoPortalReportsRouteImport } from './routes/ceo-portal.reports'
+import { Route as CeoPortalWorkforceRouteImport } from './routes/ceo-portal.workforce'
+import { Route as HrPortalIndexRouteImport } from './routes/hr-portal.index'
+import { Route as HrPortalAttendanceLeaveRouteImport } from './routes/hr-portal.attendance-leave'
+import { Route as HrPortalCalendarRouteImport } from './routes/hr-portal.calendar'
+import { Route as HrPortalDepartmentsRouteImport } from './routes/hr-portal.departments'
+import { Route as HrPortalDirectoryRouteImport } from './routes/hr-portal.directory'
+import { Route as HrPortalDocumentsRouteImport } from './routes/hr-portal.documents'
+import { Route as HrPortalPayrollRouteImport } from './routes/hr-portal.payroll'
+import { Route as HrPortalPerformanceRouteImport } from './routes/hr-portal.performance'
+import { Route as HrPortalProfileRouteImport } from './routes/hr-portal.profile'
+import { Route as HrPortalRecruitmentRouteImport } from './routes/hr-portal.recruitment'
+import { Route as HrPortalReportsRouteImport } from './routes/hr-portal.reports'
+import { Route as HrPortalSettingsRouteImport } from './routes/hr-portal.settings'
+import { Route as HrPortalTrainingRouteImport } from './routes/hr-portal.training'
+import { Route as ParentPortalIndexRouteImport } from './routes/parent-portal.index'
+import { Route as ParentPortalAcademicsRouteImport } from './routes/parent-portal.academics'
+import { Route as ParentPortalAttendanceRouteImport } from './routes/parent-portal.attendance'
+import { Route as ParentPortalChildrenRouteImport } from './routes/parent-portal.children'
+import { Route as ParentPortalDocumentsRouteImport } from './routes/parent-portal.documents'
+import { Route as ParentPortalFeesRouteImport } from './routes/parent-portal.fees'
+import { Route as ParentPortalMessagesRouteImport } from './routes/parent-portal.messages'
+import { Route as ParentPortalNotificationsRouteImport } from './routes/parent-portal.notifications'
+import { Route as ParentPortalProfileRouteImport } from './routes/parent-portal.profile'
+import { Route as ParentPortalTransportRouteImport } from './routes/parent-portal.transport'
+import { Route as SecurityPortalIndexRouteImport } from './routes/security-portal.index'
+import { Route as SecurityPortalCalendarRouteImport } from './routes/security-portal.calendar'
+import { Route as SecurityPortalProfileRouteImport } from './routes/security-portal.profile'
+import { Route as StaffPortalIndexRouteImport } from './routes/staff-portal.index'
+import { Route as StaffPortalAdmissionsRouteImport } from './routes/staff-portal.admissions'
+import { Route as StaffPortalAssessmentRouteImport } from './routes/staff-portal.assessment'
+import { Route as StaffPortalAttendanceRouteImport } from './routes/staff-portal.attendance'
+import { Route as StaffPortalCafeteriaBookletsRouteImport } from './routes/staff-portal.cafeteria-booklets'
+import { Route as StaffPortalCalendarRouteImport } from './routes/staff-portal.calendar'
+import { Route as StaffPortalCceRouteImport } from './routes/staff-portal.cce'
+import { Route as StaffPortalClassesRouteImport } from './routes/staff-portal.classes'
+import { Route as StaffPortalClassworkRouteImport } from './routes/staff-portal.classwork'
+import { Route as StaffPortalCurriculumRouteImport } from './routes/staff-portal.curriculum'
+import { Route as StaffPortalDiaryRouteImport } from './routes/staff-portal.diary'
+import { Route as StaffPortalEnquiryRouteImport } from './routes/staff-portal.enquiry'
+import { Route as StaffPortalExaminationsRouteImport } from './routes/staff-portal.examinations'
+import { Route as StaffPortalFeeCollectionRouteImport } from './routes/staff-portal.fee-collection'
+import { Route as StaffPortalFeeSetupRouteImport } from './routes/staff-portal.fee-setup'
+import { Route as StaffPortalHomeworkRouteImport } from './routes/staff-portal.homework'
+import { Route as StaffPortalMagicalMomentsRouteImport } from './routes/staff-portal.magical-moments'
+import { Route as StaffPortalMasterDataRouteImport } from './routes/staff-portal.master-data'
+import { Route as StaffPortalNoticesRouteImport } from './routes/staff-portal.notices'
+import { Route as StaffPortalParentsRouteImport } from './routes/staff-portal.parents'
+import { Route as StaffPortalProfileRouteImport } from './routes/staff-portal.profile'
+import { Route as StaffPortalPublicationsRouteImport } from './routes/staff-portal.publications'
+import { Route as StaffPortalRegularizationRouteImport } from './routes/staff-portal.regularization'
+import { Route as StaffPortalReportsRouteImport } from './routes/staff-portal.reports'
+import { Route as StaffPortalSelfServiceRouteImport } from './routes/staff-portal.self-service'
+import { Route as StaffPortalStudentsRouteImport } from './routes/staff-portal.students'
+import { Route as StaffPortalTeacherAttendanceRouteImport } from './routes/staff-portal.teacher-attendance'
+import { Route as StaffPortalTeachersRouteImport } from './routes/staff-portal.teachers'
+import { Route as StaffPortalTimetableRouteImport } from './routes/staff-portal.timetable'
+import { Route as StaffPortalTransportRouteImport } from './routes/staff-portal.transport'
+import { Route as TeacherPortalIndexRouteImport } from './routes/teacher-portal.index'
+import { Route as TeacherPortalAssessmentRouteImport } from './routes/teacher-portal.assessment'
+import { Route as TeacherPortalAttendanceRouteImport } from './routes/teacher-portal.attendance'
+import { Route as TeacherPortalCalendarRouteImport } from './routes/teacher-portal.calendar'
+import { Route as TeacherPortalCceRouteImport } from './routes/teacher-portal.cce'
+import { Route as TeacherPortalClassesRouteImport } from './routes/teacher-portal.classes'
+import { Route as TeacherPortalClassworkRouteImport } from './routes/teacher-portal.classwork'
+import { Route as TeacherPortalDiaryRouteImport } from './routes/teacher-portal.diary'
+import { Route as TeacherPortalEnquiryRouteImport } from './routes/teacher-portal.enquiry'
+import { Route as TeacherPortalExaminationsRouteImport } from './routes/teacher-portal.examinations'
+import { Route as TeacherPortalHomeworkRouteImport } from './routes/teacher-portal.homework'
+import { Route as TeacherPortalMagicalMomentsRouteImport } from './routes/teacher-portal.magical-moments'
+import { Route as TeacherPortalMyAttendanceRouteImport } from './routes/teacher-portal.my-attendance'
+import { Route as TeacherPortalNoticesRouteImport } from './routes/teacher-portal.notices'
+import { Route as TeacherPortalParentsRouteImport } from './routes/teacher-portal.parents'
+import { Route as TeacherPortalPlannerRouteImport } from './routes/teacher-portal.planner'
+import { Route as TeacherPortalProfileRouteImport } from './routes/teacher-portal.profile'
+import { Route as TeacherPortalPupaRouteImport } from './routes/teacher-portal.pupa'
+import { Route as TeacherPortalRegularizationRouteImport } from './routes/teacher-portal.regularization'
+import { Route as TeacherPortalReportsRouteImport } from './routes/teacher-portal.reports'
+import { Route as TeacherPortalStudentsRouteImport } from './routes/teacher-portal.students'
+import { Route as TeacherPortalTimetableRouteImport } from './routes/teacher-portal.timetable'
+import { Route as PublicDocumentsSlugRouteImport } from './routes/public.documents.$slug'
 
-const TeacherPortalRoute = TeacherPortalRouteImport.update({
-  id: '/teacher-portal',
-  path: '/teacher-portal',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TeacherRoute = TeacherRouteImport.update({
-  id: '/teacher',
-  path: '/teacher',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StaffPortalRoute = StaffPortalRouteImport.update({
-  id: '/staff-portal',
-  path: '/staff-portal',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StaffRoute = StaffRouteImport.update({
-  id: '/staff',
-  path: '/staff',
+const PortalRoute = PortalRouteImport.update({
+  id: '/_portal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -83,106 +142,428 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PortalRoute = PortalRouteImport.update({
-  id: '/_portal',
+const CeoRoute = CeoRouteImport.update({
+  id: '/ceo',
+  path: '/ceo',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const CeoPortalRoute = CeoPortalRouteImport.update({
+  id: '/ceo-portal',
+  path: '/ceo-portal',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TeacherPortalIndexRoute = TeacherPortalIndexRouteImport.update({
+const HrRoute = HrRouteImport.update({
+  id: '/hr',
+  path: '/hr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HrPortalRoute = HrPortalRouteImport.update({
+  id: '/hr-portal',
+  path: '/hr-portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParentRoute = ParentRouteImport.update({
+  id: '/parent',
+  path: '/parent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParentPortalRoute = ParentPortalRouteImport.update({
+  id: '/parent-portal',
+  path: '/parent-portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurityPortalRoute = SecurityPortalRouteImport.update({
+  id: '/security-portal',
+  path: '/security-portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaffRoute = StaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaffPortalRoute = StaffPortalRouteImport.update({
+  id: '/staff-portal',
+  path: '/staff-portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeacherRoute = TeacherRouteImport.update({
+  id: '/teacher',
+  path: '/teacher',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeacherPortalRoute = TeacherPortalRouteImport.update({
+  id: '/teacher-portal',
+  path: '/teacher-portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalAcademicsRoute = PortalAcademicsRouteImport.update({
+  id: '/academics',
+  path: '/academics',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalAttendanceRoute = PortalAttendanceRouteImport.update({
+  id: '/attendance',
+  path: '/attendance',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalBusRoute = PortalBusRouteImport.update({
+  id: '/bus',
+  path: '/bus',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalCafeteriaRoute = PortalCafeteriaRouteImport.update({
+  id: '/cafeteria',
+  path: '/cafeteria',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalCalendarRoute = PortalCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalDashboardRoute = PortalDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalDiaryRoute = PortalDiaryRouteImport.update({
+  id: '/diary',
+  path: '/diary',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalDocumentsRoute = PortalDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalFeesRoute = PortalFeesRouteImport.update({
+  id: '/fees',
+  path: '/fees',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalGalleryRoute = PortalGalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalHomeworkRoute = PortalHomeworkRouteImport.update({
+  id: '/homework',
+  path: '/homework',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalNoticeboardRoute = PortalNoticeboardRouteImport.update({
+  id: '/noticeboard',
+  path: '/noticeboard',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalProfileRoute = PortalProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalReportCardsRoute = PortalReportCardsRouteImport.update({
+  id: '/report-cards',
+  path: '/report-cards',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalSettingsRoute = PortalSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalTimetableRoute = PortalTimetableRouteImport.update({
+  id: '/timetable',
+  path: '/timetable',
+  getParentRoute: () => PortalRoute,
+} as any)
+const CeoPortalIndexRoute = CeoPortalIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => TeacherPortalRoute,
+  getParentRoute: () => CeoPortalRoute,
+} as any)
+const CeoPortalBranchesRoute = CeoPortalBranchesRouteImport.update({
+  id: '/branches',
+  path: '/branches',
+  getParentRoute: () => CeoPortalRoute,
+} as any)
+const CeoPortalCalendarRoute = CeoPortalCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => CeoPortalRoute,
+} as any)
+const CeoPortalFinanceRoute = CeoPortalFinanceRouteImport.update({
+  id: '/finance',
+  path: '/finance',
+  getParentRoute: () => CeoPortalRoute,
+} as any)
+const CeoPortalOperationsRoute = CeoPortalOperationsRouteImport.update({
+  id: '/operations',
+  path: '/operations',
+  getParentRoute: () => CeoPortalRoute,
+} as any)
+const CeoPortalProfileRoute = CeoPortalProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => CeoPortalRoute,
+} as any)
+const CeoPortalReportsRoute = CeoPortalReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => CeoPortalRoute,
+} as any)
+const CeoPortalWorkforceRoute = CeoPortalWorkforceRouteImport.update({
+  id: '/workforce',
+  path: '/workforce',
+  getParentRoute: () => CeoPortalRoute,
+} as any)
+const HrPortalIndexRoute = HrPortalIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => HrPortalRoute,
+} as any)
+const HrPortalAttendanceLeaveRoute = HrPortalAttendanceLeaveRouteImport.update({
+  id: '/attendance-leave',
+  path: '/attendance-leave',
+  getParentRoute: () => HrPortalRoute,
+} as any)
+const HrPortalCalendarRoute = HrPortalCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => HrPortalRoute,
+} as any)
+const HrPortalDepartmentsRoute = HrPortalDepartmentsRouteImport.update({
+  id: '/departments',
+  path: '/departments',
+  getParentRoute: () => HrPortalRoute,
+} as any)
+const HrPortalDirectoryRoute = HrPortalDirectoryRouteImport.update({
+  id: '/directory',
+  path: '/directory',
+  getParentRoute: () => HrPortalRoute,
+} as any)
+const HrPortalDocumentsRoute = HrPortalDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => HrPortalRoute,
+} as any)
+const HrPortalPayrollRoute = HrPortalPayrollRouteImport.update({
+  id: '/payroll',
+  path: '/payroll',
+  getParentRoute: () => HrPortalRoute,
+} as any)
+const HrPortalPerformanceRoute = HrPortalPerformanceRouteImport.update({
+  id: '/performance',
+  path: '/performance',
+  getParentRoute: () => HrPortalRoute,
+} as any)
+const HrPortalProfileRoute = HrPortalProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => HrPortalRoute,
+} as any)
+const HrPortalRecruitmentRoute = HrPortalRecruitmentRouteImport.update({
+  id: '/recruitment',
+  path: '/recruitment',
+  getParentRoute: () => HrPortalRoute,
+} as any)
+const HrPortalReportsRoute = HrPortalReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => HrPortalRoute,
+} as any)
+const HrPortalSettingsRoute = HrPortalSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => HrPortalRoute,
+} as any)
+const HrPortalTrainingRoute = HrPortalTrainingRouteImport.update({
+  id: '/training',
+  path: '/training',
+  getParentRoute: () => HrPortalRoute,
+} as any)
+const ParentPortalIndexRoute = ParentPortalIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ParentPortalRoute,
+} as any)
+const ParentPortalAcademicsRoute = ParentPortalAcademicsRouteImport.update({
+  id: '/academics',
+  path: '/academics',
+  getParentRoute: () => ParentPortalRoute,
+} as any)
+const ParentPortalAttendanceRoute = ParentPortalAttendanceRouteImport.update({
+  id: '/attendance',
+  path: '/attendance',
+  getParentRoute: () => ParentPortalRoute,
+} as any)
+const ParentPortalChildrenRoute = ParentPortalChildrenRouteImport.update({
+  id: '/children',
+  path: '/children',
+  getParentRoute: () => ParentPortalRoute,
+} as any)
+const ParentPortalDocumentsRoute = ParentPortalDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => ParentPortalRoute,
+} as any)
+const ParentPortalFeesRoute = ParentPortalFeesRouteImport.update({
+  id: '/fees',
+  path: '/fees',
+  getParentRoute: () => ParentPortalRoute,
+} as any)
+const ParentPortalMessagesRoute = ParentPortalMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => ParentPortalRoute,
+} as any)
+const ParentPortalNotificationsRoute =
+  ParentPortalNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => ParentPortalRoute,
+  } as any)
+const ParentPortalProfileRoute = ParentPortalProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => ParentPortalRoute,
+} as any)
+const ParentPortalTransportRoute = ParentPortalTransportRouteImport.update({
+  id: '/transport',
+  path: '/transport',
+  getParentRoute: () => ParentPortalRoute,
+} as any)
+const SecurityPortalIndexRoute = SecurityPortalIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SecurityPortalRoute,
+} as any)
+const SecurityPortalCalendarRoute = SecurityPortalCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => SecurityPortalRoute,
+} as any)
+const SecurityPortalProfileRoute = SecurityPortalProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => SecurityPortalRoute,
 } as any)
 const StaffPortalIndexRoute = StaffPortalIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => StaffPortalRoute,
 } as any)
-const TeacherPortalTimetableRoute = TeacherPortalTimetableRouteImport.update({
-  id: '/timetable',
-  path: '/timetable',
-  getParentRoute: () => TeacherPortalRoute,
+const StaffPortalAdmissionsRoute = StaffPortalAdmissionsRouteImport.update({
+  id: '/admissions',
+  path: '/admissions',
+  getParentRoute: () => StaffPortalRoute,
 } as any)
-const TeacherPortalStudentsRoute = TeacherPortalStudentsRouteImport.update({
-  id: '/students',
-  path: '/students',
-  getParentRoute: () => TeacherPortalRoute,
+const StaffPortalAssessmentRoute = StaffPortalAssessmentRouteImport.update({
+  id: '/assessment',
+  path: '/assessment',
+  getParentRoute: () => StaffPortalRoute,
 } as any)
-const TeacherPortalRegularizationRoute =
-  TeacherPortalRegularizationRouteImport.update({
-    id: '/regularization',
-    path: '/regularization',
-    getParentRoute: () => TeacherPortalRoute,
-  } as any)
-const TeacherPortalPupaRoute = TeacherPortalPupaRouteImport.update({
-  id: '/pupa',
-  path: '/pupa',
-  getParentRoute: () => TeacherPortalRoute,
-} as any)
-const TeacherPortalProfileRoute = TeacherPortalProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => TeacherPortalRoute,
-} as any)
-const TeacherPortalPlannerRoute = TeacherPortalPlannerRouteImport.update({
-  id: '/planner',
-  path: '/planner',
-  getParentRoute: () => TeacherPortalRoute,
-} as any)
-const TeacherPortalNoticesRoute = TeacherPortalNoticesRouteImport.update({
-  id: '/notices',
-  path: '/notices',
-  getParentRoute: () => TeacherPortalRoute,
-} as any)
-const TeacherPortalMyAttendanceRoute =
-  TeacherPortalMyAttendanceRouteImport.update({
-    id: '/my-attendance',
-    path: '/my-attendance',
-    getParentRoute: () => TeacherPortalRoute,
-  } as any)
-const TeacherPortalHomeworkRoute = TeacherPortalHomeworkRouteImport.update({
-  id: '/homework',
-  path: '/homework',
-  getParentRoute: () => TeacherPortalRoute,
-} as any)
-const TeacherPortalClassesRoute = TeacherPortalClassesRouteImport.update({
-  id: '/classes',
-  path: '/classes',
-  getParentRoute: () => TeacherPortalRoute,
-} as any)
-const TeacherPortalCalendarRoute = TeacherPortalCalendarRouteImport.update({
-  id: '/calendar',
-  path: '/calendar',
-  getParentRoute: () => TeacherPortalRoute,
-} as any)
-const TeacherPortalAttendanceRoute = TeacherPortalAttendanceRouteImport.update({
+const StaffPortalAttendanceRoute = StaffPortalAttendanceRouteImport.update({
   id: '/attendance',
   path: '/attendance',
-  getParentRoute: () => TeacherPortalRoute,
-} as any)
-const StaffPortalTimetableRoute = StaffPortalTimetableRouteImport.update({
-  id: '/timetable',
-  path: '/timetable',
   getParentRoute: () => StaffPortalRoute,
 } as any)
-const StaffPortalTeachersRoute = StaffPortalTeachersRouteImport.update({
-  id: '/teachers',
-  path: '/teachers',
-  getParentRoute: () => StaffPortalRoute,
-} as any)
-const StaffPortalTeacherAttendanceRoute =
-  StaffPortalTeacherAttendanceRouteImport.update({
-    id: '/teacher-attendance',
-    path: '/teacher-attendance',
+const StaffPortalCafeteriaBookletsRoute =
+  StaffPortalCafeteriaBookletsRouteImport.update({
+    id: '/cafeteria-booklets',
+    path: '/cafeteria-booklets',
     getParentRoute: () => StaffPortalRoute,
   } as any)
-const StaffPortalStudentsRoute = StaffPortalStudentsRouteImport.update({
-  id: '/students',
-  path: '/students',
+const StaffPortalCalendarRoute = StaffPortalCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => StaffPortalRoute,
+} as any)
+const StaffPortalCceRoute = StaffPortalCceRouteImport.update({
+  id: '/cce',
+  path: '/cce',
+  getParentRoute: () => StaffPortalRoute,
+} as any)
+const StaffPortalClassesRoute = StaffPortalClassesRouteImport.update({
+  id: '/classes',
+  path: '/classes',
+  getParentRoute: () => StaffPortalRoute,
+} as any)
+const StaffPortalClassworkRoute = StaffPortalClassworkRouteImport.update({
+  id: '/classwork',
+  path: '/classwork',
+  getParentRoute: () => StaffPortalRoute,
+} as any)
+const StaffPortalCurriculumRoute = StaffPortalCurriculumRouteImport.update({
+  id: '/curriculum',
+  path: '/curriculum',
+  getParentRoute: () => StaffPortalRoute,
+} as any)
+const StaffPortalDiaryRoute = StaffPortalDiaryRouteImport.update({
+  id: '/diary',
+  path: '/diary',
+  getParentRoute: () => StaffPortalRoute,
+} as any)
+const StaffPortalEnquiryRoute = StaffPortalEnquiryRouteImport.update({
+  id: '/enquiry',
+  path: '/enquiry',
+  getParentRoute: () => StaffPortalRoute,
+} as any)
+const StaffPortalExaminationsRoute = StaffPortalExaminationsRouteImport.update({
+  id: '/examinations',
+  path: '/examinations',
+  getParentRoute: () => StaffPortalRoute,
+} as any)
+const StaffPortalFeeCollectionRoute =
+  StaffPortalFeeCollectionRouteImport.update({
+    id: '/fee-collection',
+    path: '/fee-collection',
+    getParentRoute: () => StaffPortalRoute,
+  } as any)
+const StaffPortalFeeSetupRoute = StaffPortalFeeSetupRouteImport.update({
+  id: '/fee-setup',
+  path: '/fee-setup',
+  getParentRoute: () => StaffPortalRoute,
+} as any)
+const StaffPortalHomeworkRoute = StaffPortalHomeworkRouteImport.update({
+  id: '/homework',
+  path: '/homework',
+  getParentRoute: () => StaffPortalRoute,
+} as any)
+const StaffPortalMagicalMomentsRoute =
+  StaffPortalMagicalMomentsRouteImport.update({
+    id: '/magical-moments',
+    path: '/magical-moments',
+    getParentRoute: () => StaffPortalRoute,
+  } as any)
+const StaffPortalMasterDataRoute = StaffPortalMasterDataRouteImport.update({
+  id: '/master-data',
+  path: '/master-data',
+  getParentRoute: () => StaffPortalRoute,
+} as any)
+const StaffPortalNoticesRoute = StaffPortalNoticesRouteImport.update({
+  id: '/notices',
+  path: '/notices',
+  getParentRoute: () => StaffPortalRoute,
+} as any)
+const StaffPortalParentsRoute = StaffPortalParentsRouteImport.update({
+  id: '/parents',
+  path: '/parents',
+  getParentRoute: () => StaffPortalRoute,
+} as any)
+const StaffPortalProfileRoute = StaffPortalProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => StaffPortalRoute,
+} as any)
+const StaffPortalPublicationsRoute = StaffPortalPublicationsRouteImport.update({
+  id: '/publications',
+  path: '/publications',
   getParentRoute: () => StaffPortalRoute,
 } as any)
 const StaffPortalRegularizationRoute =
@@ -191,120 +572,173 @@ const StaffPortalRegularizationRoute =
     path: '/regularization',
     getParentRoute: () => StaffPortalRoute,
   } as any)
-const StaffPortalProfileRoute = StaffPortalProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
+const StaffPortalReportsRoute = StaffPortalReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
   getParentRoute: () => StaffPortalRoute,
 } as any)
-const StaffPortalNoticesRoute = StaffPortalNoticesRouteImport.update({
-  id: '/notices',
-  path: '/notices',
+const StaffPortalSelfServiceRoute = StaffPortalSelfServiceRouteImport.update({
+  id: '/self-service',
+  path: '/self-service',
   getParentRoute: () => StaffPortalRoute,
 } as any)
-const StaffPortalMasterDataRoute = StaffPortalMasterDataRouteImport.update({
-  id: '/master-data',
-  path: '/master-data',
+const StaffPortalStudentsRoute = StaffPortalStudentsRouteImport.update({
+  id: '/students',
+  path: '/students',
   getParentRoute: () => StaffPortalRoute,
 } as any)
-const StaffPortalHomeworkRoute = StaffPortalHomeworkRouteImport.update({
-  id: '/homework',
-  path: '/homework',
+const StaffPortalTeacherAttendanceRoute =
+  StaffPortalTeacherAttendanceRouteImport.update({
+    id: '/teacher-attendance',
+    path: '/teacher-attendance',
+    getParentRoute: () => StaffPortalRoute,
+  } as any)
+const StaffPortalTeachersRoute = StaffPortalTeachersRouteImport.update({
+  id: '/teachers',
+  path: '/teachers',
   getParentRoute: () => StaffPortalRoute,
 } as any)
-const StaffPortalClassesRoute = StaffPortalClassesRouteImport.update({
-  id: '/classes',
-  path: '/classes',
-  getParentRoute: () => StaffPortalRoute,
-} as any)
-const StaffPortalAttendanceRoute = StaffPortalAttendanceRouteImport.update({
-  id: '/attendance',
-  path: '/attendance',
-  getParentRoute: () => StaffPortalRoute,
-} as any)
-const PortalTimetableRoute = PortalTimetableRouteImport.update({
+const StaffPortalTimetableRoute = StaffPortalTimetableRouteImport.update({
   id: '/timetable',
   path: '/timetable',
-  getParentRoute: () => PortalRoute,
+  getParentRoute: () => StaffPortalRoute,
 } as any)
-const PortalSettingsRoute = PortalSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => PortalRoute,
+const StaffPortalTransportRoute = StaffPortalTransportRouteImport.update({
+  id: '/transport',
+  path: '/transport',
+  getParentRoute: () => StaffPortalRoute,
 } as any)
-const PortalReportCardsRoute = PortalReportCardsRouteImport.update({
-  id: '/report-cards',
-  path: '/report-cards',
-  getParentRoute: () => PortalRoute,
+const TeacherPortalIndexRoute = TeacherPortalIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TeacherPortalRoute,
 } as any)
-const PortalProfileRoute = PortalProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => PortalRoute,
+const TeacherPortalAssessmentRoute = TeacherPortalAssessmentRouteImport.update({
+  id: '/assessment',
+  path: '/assessment',
+  getParentRoute: () => TeacherPortalRoute,
 } as any)
-const PortalNoticeboardRoute = PortalNoticeboardRouteImport.update({
-  id: '/noticeboard',
-  path: '/noticeboard',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalHomeworkRoute = PortalHomeworkRouteImport.update({
-  id: '/homework',
-  path: '/homework',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalGalleryRoute = PortalGalleryRouteImport.update({
-  id: '/gallery',
-  path: '/gallery',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalFeesRoute = PortalFeesRouteImport.update({
-  id: '/fees',
-  path: '/fees',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalDocumentsRoute = PortalDocumentsRouteImport.update({
-  id: '/documents',
-  path: '/documents',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalDiaryRoute = PortalDiaryRouteImport.update({
-  id: '/diary',
-  path: '/diary',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalDashboardRoute = PortalDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalCalendarRoute = PortalCalendarRouteImport.update({
-  id: '/calendar',
-  path: '/calendar',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalCafeteriaRoute = PortalCafeteriaRouteImport.update({
-  id: '/cafeteria',
-  path: '/cafeteria',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalBusRoute = PortalBusRouteImport.update({
-  id: '/bus',
-  path: '/bus',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalAttendanceRoute = PortalAttendanceRouteImport.update({
+const TeacherPortalAttendanceRoute = TeacherPortalAttendanceRouteImport.update({
   id: '/attendance',
   path: '/attendance',
-  getParentRoute: () => PortalRoute,
+  getParentRoute: () => TeacherPortalRoute,
 } as any)
-const PortalAcademicsRoute = PortalAcademicsRouteImport.update({
-  id: '/academics',
-  path: '/academics',
-  getParentRoute: () => PortalRoute,
+const TeacherPortalCalendarRoute = TeacherPortalCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const TeacherPortalCceRoute = TeacherPortalCceRouteImport.update({
+  id: '/cce',
+  path: '/cce',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const TeacherPortalClassesRoute = TeacherPortalClassesRouteImport.update({
+  id: '/classes',
+  path: '/classes',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const TeacherPortalClassworkRoute = TeacherPortalClassworkRouteImport.update({
+  id: '/classwork',
+  path: '/classwork',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const TeacherPortalDiaryRoute = TeacherPortalDiaryRouteImport.update({
+  id: '/diary',
+  path: '/diary',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const TeacherPortalEnquiryRoute = TeacherPortalEnquiryRouteImport.update({
+  id: '/enquiry',
+  path: '/enquiry',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const TeacherPortalExaminationsRoute =
+  TeacherPortalExaminationsRouteImport.update({
+    id: '/examinations',
+    path: '/examinations',
+    getParentRoute: () => TeacherPortalRoute,
+  } as any)
+const TeacherPortalHomeworkRoute = TeacherPortalHomeworkRouteImport.update({
+  id: '/homework',
+  path: '/homework',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const TeacherPortalMagicalMomentsRoute =
+  TeacherPortalMagicalMomentsRouteImport.update({
+    id: '/magical-moments',
+    path: '/magical-moments',
+    getParentRoute: () => TeacherPortalRoute,
+  } as any)
+const TeacherPortalMyAttendanceRoute =
+  TeacherPortalMyAttendanceRouteImport.update({
+    id: '/my-attendance',
+    path: '/my-attendance',
+    getParentRoute: () => TeacherPortalRoute,
+  } as any)
+const TeacherPortalNoticesRoute = TeacherPortalNoticesRouteImport.update({
+  id: '/notices',
+  path: '/notices',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const TeacherPortalParentsRoute = TeacherPortalParentsRouteImport.update({
+  id: '/parents',
+  path: '/parents',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const TeacherPortalPlannerRoute = TeacherPortalPlannerRouteImport.update({
+  id: '/planner',
+  path: '/planner',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const TeacherPortalProfileRoute = TeacherPortalProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const TeacherPortalPupaRoute = TeacherPortalPupaRouteImport.update({
+  id: '/pupa',
+  path: '/pupa',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const TeacherPortalRegularizationRoute =
+  TeacherPortalRegularizationRouteImport.update({
+    id: '/regularization',
+    path: '/regularization',
+    getParentRoute: () => TeacherPortalRoute,
+  } as any)
+const TeacherPortalReportsRoute = TeacherPortalReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const TeacherPortalStudentsRoute = TeacherPortalStudentsRouteImport.update({
+  id: '/students',
+  path: '/students',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const TeacherPortalTimetableRoute = TeacherPortalTimetableRouteImport.update({
+  id: '/timetable',
+  path: '/timetable',
+  getParentRoute: () => TeacherPortalRoute,
+} as any)
+const PublicDocumentsSlugRoute = PublicDocumentsSlugRouteImport.update({
+  id: '/public/documents/$slug',
+  path: '/public/documents/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/ceo': typeof CeoRoute
+  '/ceo-portal': typeof CeoPortalRouteWithChildren
+  '/hr': typeof HrRoute
+  '/hr-portal': typeof HrPortalRouteWithChildren
+  '/parent': typeof ParentRoute
+  '/parent-portal': typeof ParentPortalRouteWithChildren
+  '/security': typeof SecurityRoute
+  '/security-portal': typeof SecurityPortalRouteWithChildren
   '/staff': typeof StaffRoute
   '/staff-portal': typeof StaffPortalRouteWithChildren
   '/teacher': typeof TeacherRoute
@@ -325,35 +759,101 @@ export interface FileRoutesByFullPath {
   '/report-cards': typeof PortalReportCardsRoute
   '/settings': typeof PortalSettingsRoute
   '/timetable': typeof PortalTimetableRoute
+  '/ceo-portal/branches': typeof CeoPortalBranchesRoute
+  '/ceo-portal/calendar': typeof CeoPortalCalendarRoute
+  '/ceo-portal/finance': typeof CeoPortalFinanceRoute
+  '/ceo-portal/operations': typeof CeoPortalOperationsRoute
+  '/ceo-portal/profile': typeof CeoPortalProfileRoute
+  '/ceo-portal/reports': typeof CeoPortalReportsRoute
+  '/ceo-portal/workforce': typeof CeoPortalWorkforceRoute
+  '/hr-portal/attendance-leave': typeof HrPortalAttendanceLeaveRoute
+  '/hr-portal/calendar': typeof HrPortalCalendarRoute
+  '/hr-portal/departments': typeof HrPortalDepartmentsRoute
+  '/hr-portal/directory': typeof HrPortalDirectoryRoute
+  '/hr-portal/documents': typeof HrPortalDocumentsRoute
+  '/hr-portal/payroll': typeof HrPortalPayrollRoute
+  '/hr-portal/performance': typeof HrPortalPerformanceRoute
+  '/hr-portal/profile': typeof HrPortalProfileRoute
+  '/hr-portal/recruitment': typeof HrPortalRecruitmentRoute
+  '/hr-portal/reports': typeof HrPortalReportsRoute
+  '/hr-portal/settings': typeof HrPortalSettingsRoute
+  '/hr-portal/training': typeof HrPortalTrainingRoute
+  '/parent-portal/academics': typeof ParentPortalAcademicsRoute
+  '/parent-portal/attendance': typeof ParentPortalAttendanceRoute
+  '/parent-portal/children': typeof ParentPortalChildrenRoute
+  '/parent-portal/documents': typeof ParentPortalDocumentsRoute
+  '/parent-portal/fees': typeof ParentPortalFeesRoute
+  '/parent-portal/messages': typeof ParentPortalMessagesRoute
+  '/parent-portal/notifications': typeof ParentPortalNotificationsRoute
+  '/parent-portal/profile': typeof ParentPortalProfileRoute
+  '/parent-portal/transport': typeof ParentPortalTransportRoute
+  '/security-portal/calendar': typeof SecurityPortalCalendarRoute
+  '/security-portal/profile': typeof SecurityPortalProfileRoute
+  '/staff-portal/admissions': typeof StaffPortalAdmissionsRoute
+  '/staff-portal/assessment': typeof StaffPortalAssessmentRoute
   '/staff-portal/attendance': typeof StaffPortalAttendanceRoute
+  '/staff-portal/cafeteria-booklets': typeof StaffPortalCafeteriaBookletsRoute
+  '/staff-portal/calendar': typeof StaffPortalCalendarRoute
+  '/staff-portal/cce': typeof StaffPortalCceRoute
   '/staff-portal/classes': typeof StaffPortalClassesRoute
+  '/staff-portal/classwork': typeof StaffPortalClassworkRoute
+  '/staff-portal/curriculum': typeof StaffPortalCurriculumRoute
+  '/staff-portal/diary': typeof StaffPortalDiaryRoute
+  '/staff-portal/enquiry': typeof StaffPortalEnquiryRoute
+  '/staff-portal/examinations': typeof StaffPortalExaminationsRoute
+  '/staff-portal/fee-collection': typeof StaffPortalFeeCollectionRoute
+  '/staff-portal/fee-setup': typeof StaffPortalFeeSetupRoute
   '/staff-portal/homework': typeof StaffPortalHomeworkRoute
+  '/staff-portal/magical-moments': typeof StaffPortalMagicalMomentsRoute
   '/staff-portal/master-data': typeof StaffPortalMasterDataRoute
   '/staff-portal/notices': typeof StaffPortalNoticesRoute
+  '/staff-portal/parents': typeof StaffPortalParentsRoute
   '/staff-portal/profile': typeof StaffPortalProfileRoute
+  '/staff-portal/publications': typeof StaffPortalPublicationsRoute
   '/staff-portal/regularization': typeof StaffPortalRegularizationRoute
+  '/staff-portal/reports': typeof StaffPortalReportsRoute
+  '/staff-portal/self-service': typeof StaffPortalSelfServiceRoute
   '/staff-portal/students': typeof StaffPortalStudentsRoute
   '/staff-portal/teacher-attendance': typeof StaffPortalTeacherAttendanceRoute
   '/staff-portal/teachers': typeof StaffPortalTeachersRoute
   '/staff-portal/timetable': typeof StaffPortalTimetableRoute
+  '/staff-portal/transport': typeof StaffPortalTransportRoute
+  '/teacher-portal/assessment': typeof TeacherPortalAssessmentRoute
   '/teacher-portal/attendance': typeof TeacherPortalAttendanceRoute
   '/teacher-portal/calendar': typeof TeacherPortalCalendarRoute
+  '/teacher-portal/cce': typeof TeacherPortalCceRoute
   '/teacher-portal/classes': typeof TeacherPortalClassesRoute
+  '/teacher-portal/classwork': typeof TeacherPortalClassworkRoute
+  '/teacher-portal/diary': typeof TeacherPortalDiaryRoute
+  '/teacher-portal/enquiry': typeof TeacherPortalEnquiryRoute
+  '/teacher-portal/examinations': typeof TeacherPortalExaminationsRoute
   '/teacher-portal/homework': typeof TeacherPortalHomeworkRoute
+  '/teacher-portal/magical-moments': typeof TeacherPortalMagicalMomentsRoute
   '/teacher-portal/my-attendance': typeof TeacherPortalMyAttendanceRoute
   '/teacher-portal/notices': typeof TeacherPortalNoticesRoute
+  '/teacher-portal/parents': typeof TeacherPortalParentsRoute
   '/teacher-portal/planner': typeof TeacherPortalPlannerRoute
   '/teacher-portal/profile': typeof TeacherPortalProfileRoute
   '/teacher-portal/pupa': typeof TeacherPortalPupaRoute
   '/teacher-portal/regularization': typeof TeacherPortalRegularizationRoute
+  '/teacher-portal/reports': typeof TeacherPortalReportsRoute
   '/teacher-portal/students': typeof TeacherPortalStudentsRoute
   '/teacher-portal/timetable': typeof TeacherPortalTimetableRoute
+  '/ceo-portal/': typeof CeoPortalIndexRoute
+  '/hr-portal/': typeof HrPortalIndexRoute
+  '/parent-portal/': typeof ParentPortalIndexRoute
+  '/security-portal/': typeof SecurityPortalIndexRoute
   '/staff-portal/': typeof StaffPortalIndexRoute
   '/teacher-portal/': typeof TeacherPortalIndexRoute
+  '/public/documents/$slug': typeof PublicDocumentsSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/ceo': typeof CeoRoute
+  '/hr': typeof HrRoute
+  '/parent': typeof ParentRoute
+  '/security': typeof SecurityRoute
   '/staff': typeof StaffRoute
   '/teacher': typeof TeacherRoute
   '/academics': typeof PortalAcademicsRoute
@@ -372,37 +872,107 @@ export interface FileRoutesByTo {
   '/report-cards': typeof PortalReportCardsRoute
   '/settings': typeof PortalSettingsRoute
   '/timetable': typeof PortalTimetableRoute
+  '/ceo-portal/branches': typeof CeoPortalBranchesRoute
+  '/ceo-portal/calendar': typeof CeoPortalCalendarRoute
+  '/ceo-portal/finance': typeof CeoPortalFinanceRoute
+  '/ceo-portal/operations': typeof CeoPortalOperationsRoute
+  '/ceo-portal/profile': typeof CeoPortalProfileRoute
+  '/ceo-portal/reports': typeof CeoPortalReportsRoute
+  '/ceo-portal/workforce': typeof CeoPortalWorkforceRoute
+  '/hr-portal/attendance-leave': typeof HrPortalAttendanceLeaveRoute
+  '/hr-portal/calendar': typeof HrPortalCalendarRoute
+  '/hr-portal/departments': typeof HrPortalDepartmentsRoute
+  '/hr-portal/directory': typeof HrPortalDirectoryRoute
+  '/hr-portal/documents': typeof HrPortalDocumentsRoute
+  '/hr-portal/payroll': typeof HrPortalPayrollRoute
+  '/hr-portal/performance': typeof HrPortalPerformanceRoute
+  '/hr-portal/profile': typeof HrPortalProfileRoute
+  '/hr-portal/recruitment': typeof HrPortalRecruitmentRoute
+  '/hr-portal/reports': typeof HrPortalReportsRoute
+  '/hr-portal/settings': typeof HrPortalSettingsRoute
+  '/hr-portal/training': typeof HrPortalTrainingRoute
+  '/parent-portal/academics': typeof ParentPortalAcademicsRoute
+  '/parent-portal/attendance': typeof ParentPortalAttendanceRoute
+  '/parent-portal/children': typeof ParentPortalChildrenRoute
+  '/parent-portal/documents': typeof ParentPortalDocumentsRoute
+  '/parent-portal/fees': typeof ParentPortalFeesRoute
+  '/parent-portal/messages': typeof ParentPortalMessagesRoute
+  '/parent-portal/notifications': typeof ParentPortalNotificationsRoute
+  '/parent-portal/profile': typeof ParentPortalProfileRoute
+  '/parent-portal/transport': typeof ParentPortalTransportRoute
+  '/security-portal/calendar': typeof SecurityPortalCalendarRoute
+  '/security-portal/profile': typeof SecurityPortalProfileRoute
+  '/staff-portal/admissions': typeof StaffPortalAdmissionsRoute
+  '/staff-portal/assessment': typeof StaffPortalAssessmentRoute
   '/staff-portal/attendance': typeof StaffPortalAttendanceRoute
+  '/staff-portal/cafeteria-booklets': typeof StaffPortalCafeteriaBookletsRoute
+  '/staff-portal/calendar': typeof StaffPortalCalendarRoute
+  '/staff-portal/cce': typeof StaffPortalCceRoute
   '/staff-portal/classes': typeof StaffPortalClassesRoute
+  '/staff-portal/classwork': typeof StaffPortalClassworkRoute
+  '/staff-portal/curriculum': typeof StaffPortalCurriculumRoute
+  '/staff-portal/diary': typeof StaffPortalDiaryRoute
+  '/staff-portal/enquiry': typeof StaffPortalEnquiryRoute
+  '/staff-portal/examinations': typeof StaffPortalExaminationsRoute
+  '/staff-portal/fee-collection': typeof StaffPortalFeeCollectionRoute
+  '/staff-portal/fee-setup': typeof StaffPortalFeeSetupRoute
   '/staff-portal/homework': typeof StaffPortalHomeworkRoute
+  '/staff-portal/magical-moments': typeof StaffPortalMagicalMomentsRoute
   '/staff-portal/master-data': typeof StaffPortalMasterDataRoute
   '/staff-portal/notices': typeof StaffPortalNoticesRoute
+  '/staff-portal/parents': typeof StaffPortalParentsRoute
   '/staff-portal/profile': typeof StaffPortalProfileRoute
+  '/staff-portal/publications': typeof StaffPortalPublicationsRoute
   '/staff-portal/regularization': typeof StaffPortalRegularizationRoute
+  '/staff-portal/reports': typeof StaffPortalReportsRoute
+  '/staff-portal/self-service': typeof StaffPortalSelfServiceRoute
   '/staff-portal/students': typeof StaffPortalStudentsRoute
   '/staff-portal/teacher-attendance': typeof StaffPortalTeacherAttendanceRoute
   '/staff-portal/teachers': typeof StaffPortalTeachersRoute
   '/staff-portal/timetable': typeof StaffPortalTimetableRoute
+  '/staff-portal/transport': typeof StaffPortalTransportRoute
+  '/teacher-portal/assessment': typeof TeacherPortalAssessmentRoute
   '/teacher-portal/attendance': typeof TeacherPortalAttendanceRoute
   '/teacher-portal/calendar': typeof TeacherPortalCalendarRoute
+  '/teacher-portal/cce': typeof TeacherPortalCceRoute
   '/teacher-portal/classes': typeof TeacherPortalClassesRoute
+  '/teacher-portal/classwork': typeof TeacherPortalClassworkRoute
+  '/teacher-portal/diary': typeof TeacherPortalDiaryRoute
+  '/teacher-portal/enquiry': typeof TeacherPortalEnquiryRoute
+  '/teacher-portal/examinations': typeof TeacherPortalExaminationsRoute
   '/teacher-portal/homework': typeof TeacherPortalHomeworkRoute
+  '/teacher-portal/magical-moments': typeof TeacherPortalMagicalMomentsRoute
   '/teacher-portal/my-attendance': typeof TeacherPortalMyAttendanceRoute
   '/teacher-portal/notices': typeof TeacherPortalNoticesRoute
+  '/teacher-portal/parents': typeof TeacherPortalParentsRoute
   '/teacher-portal/planner': typeof TeacherPortalPlannerRoute
   '/teacher-portal/profile': typeof TeacherPortalProfileRoute
   '/teacher-portal/pupa': typeof TeacherPortalPupaRoute
   '/teacher-portal/regularization': typeof TeacherPortalRegularizationRoute
+  '/teacher-portal/reports': typeof TeacherPortalReportsRoute
   '/teacher-portal/students': typeof TeacherPortalStudentsRoute
   '/teacher-portal/timetable': typeof TeacherPortalTimetableRoute
+  '/ceo-portal': typeof CeoPortalIndexRoute
+  '/hr-portal': typeof HrPortalIndexRoute
+  '/parent-portal': typeof ParentPortalIndexRoute
+  '/security-portal': typeof SecurityPortalIndexRoute
   '/staff-portal': typeof StaffPortalIndexRoute
   '/teacher-portal': typeof TeacherPortalIndexRoute
+  '/public/documents/$slug': typeof PublicDocumentsSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_portal': typeof PortalRouteWithChildren
   '/auth': typeof AuthRoute
+  '/ceo': typeof CeoRoute
+  '/ceo-portal': typeof CeoPortalRouteWithChildren
+  '/hr': typeof HrRoute
+  '/hr-portal': typeof HrPortalRouteWithChildren
+  '/parent': typeof ParentRoute
+  '/parent-portal': typeof ParentPortalRouteWithChildren
+  '/security': typeof SecurityRoute
+  '/security-portal': typeof SecurityPortalRouteWithChildren
   '/staff': typeof StaffRoute
   '/staff-portal': typeof StaffPortalRouteWithChildren
   '/teacher': typeof TeacherRoute
@@ -423,37 +993,107 @@ export interface FileRoutesById {
   '/_portal/report-cards': typeof PortalReportCardsRoute
   '/_portal/settings': typeof PortalSettingsRoute
   '/_portal/timetable': typeof PortalTimetableRoute
+  '/ceo-portal/branches': typeof CeoPortalBranchesRoute
+  '/ceo-portal/calendar': typeof CeoPortalCalendarRoute
+  '/ceo-portal/finance': typeof CeoPortalFinanceRoute
+  '/ceo-portal/operations': typeof CeoPortalOperationsRoute
+  '/ceo-portal/profile': typeof CeoPortalProfileRoute
+  '/ceo-portal/reports': typeof CeoPortalReportsRoute
+  '/ceo-portal/workforce': typeof CeoPortalWorkforceRoute
+  '/hr-portal/attendance-leave': typeof HrPortalAttendanceLeaveRoute
+  '/hr-portal/calendar': typeof HrPortalCalendarRoute
+  '/hr-portal/departments': typeof HrPortalDepartmentsRoute
+  '/hr-portal/directory': typeof HrPortalDirectoryRoute
+  '/hr-portal/documents': typeof HrPortalDocumentsRoute
+  '/hr-portal/payroll': typeof HrPortalPayrollRoute
+  '/hr-portal/performance': typeof HrPortalPerformanceRoute
+  '/hr-portal/profile': typeof HrPortalProfileRoute
+  '/hr-portal/recruitment': typeof HrPortalRecruitmentRoute
+  '/hr-portal/reports': typeof HrPortalReportsRoute
+  '/hr-portal/settings': typeof HrPortalSettingsRoute
+  '/hr-portal/training': typeof HrPortalTrainingRoute
+  '/parent-portal/academics': typeof ParentPortalAcademicsRoute
+  '/parent-portal/attendance': typeof ParentPortalAttendanceRoute
+  '/parent-portal/children': typeof ParentPortalChildrenRoute
+  '/parent-portal/documents': typeof ParentPortalDocumentsRoute
+  '/parent-portal/fees': typeof ParentPortalFeesRoute
+  '/parent-portal/messages': typeof ParentPortalMessagesRoute
+  '/parent-portal/notifications': typeof ParentPortalNotificationsRoute
+  '/parent-portal/profile': typeof ParentPortalProfileRoute
+  '/parent-portal/transport': typeof ParentPortalTransportRoute
+  '/security-portal/calendar': typeof SecurityPortalCalendarRoute
+  '/security-portal/profile': typeof SecurityPortalProfileRoute
+  '/staff-portal/admissions': typeof StaffPortalAdmissionsRoute
+  '/staff-portal/assessment': typeof StaffPortalAssessmentRoute
   '/staff-portal/attendance': typeof StaffPortalAttendanceRoute
+  '/staff-portal/cafeteria-booklets': typeof StaffPortalCafeteriaBookletsRoute
+  '/staff-portal/calendar': typeof StaffPortalCalendarRoute
+  '/staff-portal/cce': typeof StaffPortalCceRoute
   '/staff-portal/classes': typeof StaffPortalClassesRoute
+  '/staff-portal/classwork': typeof StaffPortalClassworkRoute
+  '/staff-portal/curriculum': typeof StaffPortalCurriculumRoute
+  '/staff-portal/diary': typeof StaffPortalDiaryRoute
+  '/staff-portal/enquiry': typeof StaffPortalEnquiryRoute
+  '/staff-portal/examinations': typeof StaffPortalExaminationsRoute
+  '/staff-portal/fee-collection': typeof StaffPortalFeeCollectionRoute
+  '/staff-portal/fee-setup': typeof StaffPortalFeeSetupRoute
   '/staff-portal/homework': typeof StaffPortalHomeworkRoute
+  '/staff-portal/magical-moments': typeof StaffPortalMagicalMomentsRoute
   '/staff-portal/master-data': typeof StaffPortalMasterDataRoute
   '/staff-portal/notices': typeof StaffPortalNoticesRoute
+  '/staff-portal/parents': typeof StaffPortalParentsRoute
   '/staff-portal/profile': typeof StaffPortalProfileRoute
+  '/staff-portal/publications': typeof StaffPortalPublicationsRoute
   '/staff-portal/regularization': typeof StaffPortalRegularizationRoute
+  '/staff-portal/reports': typeof StaffPortalReportsRoute
+  '/staff-portal/self-service': typeof StaffPortalSelfServiceRoute
   '/staff-portal/students': typeof StaffPortalStudentsRoute
   '/staff-portal/teacher-attendance': typeof StaffPortalTeacherAttendanceRoute
   '/staff-portal/teachers': typeof StaffPortalTeachersRoute
   '/staff-portal/timetable': typeof StaffPortalTimetableRoute
+  '/staff-portal/transport': typeof StaffPortalTransportRoute
+  '/teacher-portal/assessment': typeof TeacherPortalAssessmentRoute
   '/teacher-portal/attendance': typeof TeacherPortalAttendanceRoute
   '/teacher-portal/calendar': typeof TeacherPortalCalendarRoute
+  '/teacher-portal/cce': typeof TeacherPortalCceRoute
   '/teacher-portal/classes': typeof TeacherPortalClassesRoute
+  '/teacher-portal/classwork': typeof TeacherPortalClassworkRoute
+  '/teacher-portal/diary': typeof TeacherPortalDiaryRoute
+  '/teacher-portal/enquiry': typeof TeacherPortalEnquiryRoute
+  '/teacher-portal/examinations': typeof TeacherPortalExaminationsRoute
   '/teacher-portal/homework': typeof TeacherPortalHomeworkRoute
+  '/teacher-portal/magical-moments': typeof TeacherPortalMagicalMomentsRoute
   '/teacher-portal/my-attendance': typeof TeacherPortalMyAttendanceRoute
   '/teacher-portal/notices': typeof TeacherPortalNoticesRoute
+  '/teacher-portal/parents': typeof TeacherPortalParentsRoute
   '/teacher-portal/planner': typeof TeacherPortalPlannerRoute
   '/teacher-portal/profile': typeof TeacherPortalProfileRoute
   '/teacher-portal/pupa': typeof TeacherPortalPupaRoute
   '/teacher-portal/regularization': typeof TeacherPortalRegularizationRoute
+  '/teacher-portal/reports': typeof TeacherPortalReportsRoute
   '/teacher-portal/students': typeof TeacherPortalStudentsRoute
   '/teacher-portal/timetable': typeof TeacherPortalTimetableRoute
+  '/ceo-portal/': typeof CeoPortalIndexRoute
+  '/hr-portal/': typeof HrPortalIndexRoute
+  '/parent-portal/': typeof ParentPortalIndexRoute
+  '/security-portal/': typeof SecurityPortalIndexRoute
   '/staff-portal/': typeof StaffPortalIndexRoute
   '/teacher-portal/': typeof TeacherPortalIndexRoute
+  '/public/documents/$slug': typeof PublicDocumentsSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/ceo'
+    | '/ceo-portal'
+    | '/hr'
+    | '/hr-portal'
+    | '/parent'
+    | '/parent-portal'
+    | '/security'
+    | '/security-portal'
     | '/staff'
     | '/staff-portal'
     | '/teacher'
@@ -474,35 +1114,101 @@ export interface FileRouteTypes {
     | '/report-cards'
     | '/settings'
     | '/timetable'
+    | '/ceo-portal/branches'
+    | '/ceo-portal/calendar'
+    | '/ceo-portal/finance'
+    | '/ceo-portal/operations'
+    | '/ceo-portal/profile'
+    | '/ceo-portal/reports'
+    | '/ceo-portal/workforce'
+    | '/hr-portal/attendance-leave'
+    | '/hr-portal/calendar'
+    | '/hr-portal/departments'
+    | '/hr-portal/directory'
+    | '/hr-portal/documents'
+    | '/hr-portal/payroll'
+    | '/hr-portal/performance'
+    | '/hr-portal/profile'
+    | '/hr-portal/recruitment'
+    | '/hr-portal/reports'
+    | '/hr-portal/settings'
+    | '/hr-portal/training'
+    | '/parent-portal/academics'
+    | '/parent-portal/attendance'
+    | '/parent-portal/children'
+    | '/parent-portal/documents'
+    | '/parent-portal/fees'
+    | '/parent-portal/messages'
+    | '/parent-portal/notifications'
+    | '/parent-portal/profile'
+    | '/parent-portal/transport'
+    | '/security-portal/calendar'
+    | '/security-portal/profile'
+    | '/staff-portal/admissions'
+    | '/staff-portal/assessment'
     | '/staff-portal/attendance'
+    | '/staff-portal/cafeteria-booklets'
+    | '/staff-portal/calendar'
+    | '/staff-portal/cce'
     | '/staff-portal/classes'
+    | '/staff-portal/classwork'
+    | '/staff-portal/curriculum'
+    | '/staff-portal/diary'
+    | '/staff-portal/enquiry'
+    | '/staff-portal/examinations'
+    | '/staff-portal/fee-collection'
+    | '/staff-portal/fee-setup'
     | '/staff-portal/homework'
+    | '/staff-portal/magical-moments'
     | '/staff-portal/master-data'
     | '/staff-portal/notices'
+    | '/staff-portal/parents'
     | '/staff-portal/profile'
+    | '/staff-portal/publications'
     | '/staff-portal/regularization'
+    | '/staff-portal/reports'
+    | '/staff-portal/self-service'
     | '/staff-portal/students'
     | '/staff-portal/teacher-attendance'
     | '/staff-portal/teachers'
     | '/staff-portal/timetable'
+    | '/staff-portal/transport'
+    | '/teacher-portal/assessment'
     | '/teacher-portal/attendance'
     | '/teacher-portal/calendar'
+    | '/teacher-portal/cce'
     | '/teacher-portal/classes'
+    | '/teacher-portal/classwork'
+    | '/teacher-portal/diary'
+    | '/teacher-portal/enquiry'
+    | '/teacher-portal/examinations'
     | '/teacher-portal/homework'
+    | '/teacher-portal/magical-moments'
     | '/teacher-portal/my-attendance'
     | '/teacher-portal/notices'
+    | '/teacher-portal/parents'
     | '/teacher-portal/planner'
     | '/teacher-portal/profile'
     | '/teacher-portal/pupa'
     | '/teacher-portal/regularization'
+    | '/teacher-portal/reports'
     | '/teacher-portal/students'
     | '/teacher-portal/timetable'
+    | '/ceo-portal/'
+    | '/hr-portal/'
+    | '/parent-portal/'
+    | '/security-portal/'
     | '/staff-portal/'
     | '/teacher-portal/'
+    | '/public/documents/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/ceo'
+    | '/hr'
+    | '/parent'
+    | '/security'
     | '/staff'
     | '/teacher'
     | '/academics'
@@ -521,36 +1227,106 @@ export interface FileRouteTypes {
     | '/report-cards'
     | '/settings'
     | '/timetable'
+    | '/ceo-portal/branches'
+    | '/ceo-portal/calendar'
+    | '/ceo-portal/finance'
+    | '/ceo-portal/operations'
+    | '/ceo-portal/profile'
+    | '/ceo-portal/reports'
+    | '/ceo-portal/workforce'
+    | '/hr-portal/attendance-leave'
+    | '/hr-portal/calendar'
+    | '/hr-portal/departments'
+    | '/hr-portal/directory'
+    | '/hr-portal/documents'
+    | '/hr-portal/payroll'
+    | '/hr-portal/performance'
+    | '/hr-portal/profile'
+    | '/hr-portal/recruitment'
+    | '/hr-portal/reports'
+    | '/hr-portal/settings'
+    | '/hr-portal/training'
+    | '/parent-portal/academics'
+    | '/parent-portal/attendance'
+    | '/parent-portal/children'
+    | '/parent-portal/documents'
+    | '/parent-portal/fees'
+    | '/parent-portal/messages'
+    | '/parent-portal/notifications'
+    | '/parent-portal/profile'
+    | '/parent-portal/transport'
+    | '/security-portal/calendar'
+    | '/security-portal/profile'
+    | '/staff-portal/admissions'
+    | '/staff-portal/assessment'
     | '/staff-portal/attendance'
+    | '/staff-portal/cafeteria-booklets'
+    | '/staff-portal/calendar'
+    | '/staff-portal/cce'
     | '/staff-portal/classes'
+    | '/staff-portal/classwork'
+    | '/staff-portal/curriculum'
+    | '/staff-portal/diary'
+    | '/staff-portal/enquiry'
+    | '/staff-portal/examinations'
+    | '/staff-portal/fee-collection'
+    | '/staff-portal/fee-setup'
     | '/staff-portal/homework'
+    | '/staff-portal/magical-moments'
     | '/staff-portal/master-data'
     | '/staff-portal/notices'
+    | '/staff-portal/parents'
     | '/staff-portal/profile'
+    | '/staff-portal/publications'
     | '/staff-portal/regularization'
+    | '/staff-portal/reports'
+    | '/staff-portal/self-service'
     | '/staff-portal/students'
     | '/staff-portal/teacher-attendance'
     | '/staff-portal/teachers'
     | '/staff-portal/timetable'
+    | '/staff-portal/transport'
+    | '/teacher-portal/assessment'
     | '/teacher-portal/attendance'
     | '/teacher-portal/calendar'
+    | '/teacher-portal/cce'
     | '/teacher-portal/classes'
+    | '/teacher-portal/classwork'
+    | '/teacher-portal/diary'
+    | '/teacher-portal/enquiry'
+    | '/teacher-portal/examinations'
     | '/teacher-portal/homework'
+    | '/teacher-portal/magical-moments'
     | '/teacher-portal/my-attendance'
     | '/teacher-portal/notices'
+    | '/teacher-portal/parents'
     | '/teacher-portal/planner'
     | '/teacher-portal/profile'
     | '/teacher-portal/pupa'
     | '/teacher-portal/regularization'
+    | '/teacher-portal/reports'
     | '/teacher-portal/students'
     | '/teacher-portal/timetable'
+    | '/ceo-portal'
+    | '/hr-portal'
+    | '/parent-portal'
+    | '/security-portal'
     | '/staff-portal'
     | '/teacher-portal'
+    | '/public/documents/$slug'
   id:
     | '__root__'
     | '/'
     | '/_portal'
     | '/auth'
+    | '/ceo'
+    | '/ceo-portal'
+    | '/hr'
+    | '/hr-portal'
+    | '/parent'
+    | '/parent-portal'
+    | '/security'
+    | '/security-portal'
     | '/staff'
     | '/staff-portal'
     | '/teacher'
@@ -571,78 +1347,121 @@ export interface FileRouteTypes {
     | '/_portal/report-cards'
     | '/_portal/settings'
     | '/_portal/timetable'
+    | '/ceo-portal/branches'
+    | '/ceo-portal/calendar'
+    | '/ceo-portal/finance'
+    | '/ceo-portal/operations'
+    | '/ceo-portal/profile'
+    | '/ceo-portal/reports'
+    | '/ceo-portal/workforce'
+    | '/hr-portal/attendance-leave'
+    | '/hr-portal/calendar'
+    | '/hr-portal/departments'
+    | '/hr-portal/directory'
+    | '/hr-portal/documents'
+    | '/hr-portal/payroll'
+    | '/hr-portal/performance'
+    | '/hr-portal/profile'
+    | '/hr-portal/recruitment'
+    | '/hr-portal/reports'
+    | '/hr-portal/settings'
+    | '/hr-portal/training'
+    | '/parent-portal/academics'
+    | '/parent-portal/attendance'
+    | '/parent-portal/children'
+    | '/parent-portal/documents'
+    | '/parent-portal/fees'
+    | '/parent-portal/messages'
+    | '/parent-portal/notifications'
+    | '/parent-portal/profile'
+    | '/parent-portal/transport'
+    | '/security-portal/calendar'
+    | '/security-portal/profile'
+    | '/staff-portal/admissions'
+    | '/staff-portal/assessment'
     | '/staff-portal/attendance'
+    | '/staff-portal/cafeteria-booklets'
+    | '/staff-portal/calendar'
+    | '/staff-portal/cce'
     | '/staff-portal/classes'
+    | '/staff-portal/classwork'
+    | '/staff-portal/curriculum'
+    | '/staff-portal/diary'
+    | '/staff-portal/enquiry'
+    | '/staff-portal/examinations'
+    | '/staff-portal/fee-collection'
+    | '/staff-portal/fee-setup'
     | '/staff-portal/homework'
+    | '/staff-portal/magical-moments'
     | '/staff-portal/master-data'
     | '/staff-portal/notices'
+    | '/staff-portal/parents'
     | '/staff-portal/profile'
+    | '/staff-portal/publications'
     | '/staff-portal/regularization'
+    | '/staff-portal/reports'
+    | '/staff-portal/self-service'
     | '/staff-portal/students'
     | '/staff-portal/teacher-attendance'
     | '/staff-portal/teachers'
     | '/staff-portal/timetable'
+    | '/staff-portal/transport'
+    | '/teacher-portal/assessment'
     | '/teacher-portal/attendance'
     | '/teacher-portal/calendar'
+    | '/teacher-portal/cce'
     | '/teacher-portal/classes'
+    | '/teacher-portal/classwork'
+    | '/teacher-portal/diary'
+    | '/teacher-portal/enquiry'
+    | '/teacher-portal/examinations'
     | '/teacher-portal/homework'
+    | '/teacher-portal/magical-moments'
     | '/teacher-portal/my-attendance'
     | '/teacher-portal/notices'
+    | '/teacher-portal/parents'
     | '/teacher-portal/planner'
     | '/teacher-portal/profile'
     | '/teacher-portal/pupa'
     | '/teacher-portal/regularization'
+    | '/teacher-portal/reports'
     | '/teacher-portal/students'
     | '/teacher-portal/timetable'
+    | '/ceo-portal/'
+    | '/hr-portal/'
+    | '/parent-portal/'
+    | '/security-portal/'
     | '/staff-portal/'
     | '/teacher-portal/'
+    | '/public/documents/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PortalRoute: typeof PortalRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CeoRoute: typeof CeoRoute
+  CeoPortalRoute: typeof CeoPortalRouteWithChildren
+  HrRoute: typeof HrRoute
+  HrPortalRoute: typeof HrPortalRouteWithChildren
+  ParentRoute: typeof ParentRoute
+  ParentPortalRoute: typeof ParentPortalRouteWithChildren
+  SecurityRoute: typeof SecurityRoute
+  SecurityPortalRoute: typeof SecurityPortalRouteWithChildren
   StaffRoute: typeof StaffRoute
   StaffPortalRoute: typeof StaffPortalRouteWithChildren
   TeacherRoute: typeof TeacherRoute
   TeacherPortalRoute: typeof TeacherPortalRouteWithChildren
+  PublicDocumentsSlugRoute: typeof PublicDocumentsSlugRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/teacher-portal': {
-      id: '/teacher-portal'
-      path: '/teacher-portal'
-      fullPath: '/teacher-portal'
-      preLoaderRoute: typeof TeacherPortalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/teacher': {
-      id: '/teacher'
-      path: '/teacher'
-      fullPath: '/teacher'
-      preLoaderRoute: typeof TeacherRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/staff-portal': {
-      id: '/staff-portal'
-      path: '/staff-portal'
-      fullPath: '/staff-portal'
-      preLoaderRoute: typeof StaffPortalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/staff': {
-      id: '/staff'
-      path: '/staff'
-      fullPath: '/staff'
-      preLoaderRoute: typeof StaffRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_portal': {
@@ -652,284 +1471,102 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/teacher-portal/': {
-      id: '/teacher-portal/'
-      path: '/'
-      fullPath: '/teacher-portal/'
-      preLoaderRoute: typeof TeacherPortalIndexRouteImport
-      parentRoute: typeof TeacherPortalRoute
+    '/ceo': {
+      id: '/ceo'
+      path: '/ceo'
+      fullPath: '/ceo'
+      preLoaderRoute: typeof CeoRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/staff-portal/': {
-      id: '/staff-portal/'
-      path: '/'
-      fullPath: '/staff-portal/'
-      preLoaderRoute: typeof StaffPortalIndexRouteImport
-      parentRoute: typeof StaffPortalRoute
+    '/ceo-portal': {
+      id: '/ceo-portal'
+      path: '/ceo-portal'
+      fullPath: '/ceo-portal'
+      preLoaderRoute: typeof CeoPortalRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/teacher-portal/timetable': {
-      id: '/teacher-portal/timetable'
-      path: '/timetable'
-      fullPath: '/teacher-portal/timetable'
-      preLoaderRoute: typeof TeacherPortalTimetableRouteImport
-      parentRoute: typeof TeacherPortalRoute
+    '/hr': {
+      id: '/hr'
+      path: '/hr'
+      fullPath: '/hr'
+      preLoaderRoute: typeof HrRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/teacher-portal/students': {
-      id: '/teacher-portal/students'
-      path: '/students'
-      fullPath: '/teacher-portal/students'
-      preLoaderRoute: typeof TeacherPortalStudentsRouteImport
-      parentRoute: typeof TeacherPortalRoute
+    '/hr-portal': {
+      id: '/hr-portal'
+      path: '/hr-portal'
+      fullPath: '/hr-portal'
+      preLoaderRoute: typeof HrPortalRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/teacher-portal/regularization': {
-      id: '/teacher-portal/regularization'
-      path: '/regularization'
-      fullPath: '/teacher-portal/regularization'
-      preLoaderRoute: typeof TeacherPortalRegularizationRouteImport
-      parentRoute: typeof TeacherPortalRoute
+    '/parent': {
+      id: '/parent'
+      path: '/parent'
+      fullPath: '/parent'
+      preLoaderRoute: typeof ParentRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/teacher-portal/pupa': {
-      id: '/teacher-portal/pupa'
-      path: '/pupa'
-      fullPath: '/teacher-portal/pupa'
-      preLoaderRoute: typeof TeacherPortalPupaRouteImport
-      parentRoute: typeof TeacherPortalRoute
+    '/parent-portal': {
+      id: '/parent-portal'
+      path: '/parent-portal'
+      fullPath: '/parent-portal'
+      preLoaderRoute: typeof ParentPortalRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/teacher-portal/profile': {
-      id: '/teacher-portal/profile'
-      path: '/profile'
-      fullPath: '/teacher-portal/profile'
-      preLoaderRoute: typeof TeacherPortalProfileRouteImport
-      parentRoute: typeof TeacherPortalRoute
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/teacher-portal/planner': {
-      id: '/teacher-portal/planner'
-      path: '/planner'
-      fullPath: '/teacher-portal/planner'
-      preLoaderRoute: typeof TeacherPortalPlannerRouteImport
-      parentRoute: typeof TeacherPortalRoute
+    '/security-portal': {
+      id: '/security-portal'
+      path: '/security-portal'
+      fullPath: '/security-portal'
+      preLoaderRoute: typeof SecurityPortalRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/teacher-portal/notices': {
-      id: '/teacher-portal/notices'
-      path: '/notices'
-      fullPath: '/teacher-portal/notices'
-      preLoaderRoute: typeof TeacherPortalNoticesRouteImport
-      parentRoute: typeof TeacherPortalRoute
+    '/staff': {
+      id: '/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof StaffRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/teacher-portal/my-attendance': {
-      id: '/teacher-portal/my-attendance'
-      path: '/my-attendance'
-      fullPath: '/teacher-portal/my-attendance'
-      preLoaderRoute: typeof TeacherPortalMyAttendanceRouteImport
-      parentRoute: typeof TeacherPortalRoute
+    '/staff-portal': {
+      id: '/staff-portal'
+      path: '/staff-portal'
+      fullPath: '/staff-portal'
+      preLoaderRoute: typeof StaffPortalRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/teacher-portal/homework': {
-      id: '/teacher-portal/homework'
-      path: '/homework'
-      fullPath: '/teacher-portal/homework'
-      preLoaderRoute: typeof TeacherPortalHomeworkRouteImport
-      parentRoute: typeof TeacherPortalRoute
+    '/teacher': {
+      id: '/teacher'
+      path: '/teacher'
+      fullPath: '/teacher'
+      preLoaderRoute: typeof TeacherRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/teacher-portal/classes': {
-      id: '/teacher-portal/classes'
-      path: '/classes'
-      fullPath: '/teacher-portal/classes'
-      preLoaderRoute: typeof TeacherPortalClassesRouteImport
-      parentRoute: typeof TeacherPortalRoute
+    '/teacher-portal': {
+      id: '/teacher-portal'
+      path: '/teacher-portal'
+      fullPath: '/teacher-portal'
+      preLoaderRoute: typeof TeacherPortalRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/teacher-portal/calendar': {
-      id: '/teacher-portal/calendar'
-      path: '/calendar'
-      fullPath: '/teacher-portal/calendar'
-      preLoaderRoute: typeof TeacherPortalCalendarRouteImport
-      parentRoute: typeof TeacherPortalRoute
-    }
-    '/teacher-portal/attendance': {
-      id: '/teacher-portal/attendance'
-      path: '/attendance'
-      fullPath: '/teacher-portal/attendance'
-      preLoaderRoute: typeof TeacherPortalAttendanceRouteImport
-      parentRoute: typeof TeacherPortalRoute
-    }
-    '/staff-portal/timetable': {
-      id: '/staff-portal/timetable'
-      path: '/timetable'
-      fullPath: '/staff-portal/timetable'
-      preLoaderRoute: typeof StaffPortalTimetableRouteImport
-      parentRoute: typeof StaffPortalRoute
-    }
-    '/staff-portal/teachers': {
-      id: '/staff-portal/teachers'
-      path: '/teachers'
-      fullPath: '/staff-portal/teachers'
-      preLoaderRoute: typeof StaffPortalTeachersRouteImport
-      parentRoute: typeof StaffPortalRoute
-    }
-    '/staff-portal/teacher-attendance': {
-      id: '/staff-portal/teacher-attendance'
-      path: '/teacher-attendance'
-      fullPath: '/staff-portal/teacher-attendance'
-      preLoaderRoute: typeof StaffPortalTeacherAttendanceRouteImport
-      parentRoute: typeof StaffPortalRoute
-    }
-    '/staff-portal/students': {
-      id: '/staff-portal/students'
-      path: '/students'
-      fullPath: '/staff-portal/students'
-      preLoaderRoute: typeof StaffPortalStudentsRouteImport
-      parentRoute: typeof StaffPortalRoute
-    }
-    '/staff-portal/regularization': {
-      id: '/staff-portal/regularization'
-      path: '/regularization'
-      fullPath: '/staff-portal/regularization'
-      preLoaderRoute: typeof StaffPortalRegularizationRouteImport
-      parentRoute: typeof StaffPortalRoute
-    }
-    '/staff-portal/profile': {
-      id: '/staff-portal/profile'
-      path: '/profile'
-      fullPath: '/staff-portal/profile'
-      preLoaderRoute: typeof StaffPortalProfileRouteImport
-      parentRoute: typeof StaffPortalRoute
-    }
-    '/staff-portal/notices': {
-      id: '/staff-portal/notices'
-      path: '/notices'
-      fullPath: '/staff-portal/notices'
-      preLoaderRoute: typeof StaffPortalNoticesRouteImport
-      parentRoute: typeof StaffPortalRoute
-    }
-    '/staff-portal/master-data': {
-      id: '/staff-portal/master-data'
-      path: '/master-data'
-      fullPath: '/staff-portal/master-data'
-      preLoaderRoute: typeof StaffPortalMasterDataRouteImport
-      parentRoute: typeof StaffPortalRoute
-    }
-    '/staff-portal/homework': {
-      id: '/staff-portal/homework'
-      path: '/homework'
-      fullPath: '/staff-portal/homework'
-      preLoaderRoute: typeof StaffPortalHomeworkRouteImport
-      parentRoute: typeof StaffPortalRoute
-    }
-    '/staff-portal/classes': {
-      id: '/staff-portal/classes'
-      path: '/classes'
-      fullPath: '/staff-portal/classes'
-      preLoaderRoute: typeof StaffPortalClassesRouteImport
-      parentRoute: typeof StaffPortalRoute
-    }
-    '/staff-portal/attendance': {
-      id: '/staff-portal/attendance'
-      path: '/attendance'
-      fullPath: '/staff-portal/attendance'
-      preLoaderRoute: typeof StaffPortalAttendanceRouteImport
-      parentRoute: typeof StaffPortalRoute
-    }
-    '/_portal/timetable': {
-      id: '/_portal/timetable'
-      path: '/timetable'
-      fullPath: '/timetable'
-      preLoaderRoute: typeof PortalTimetableRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/_portal/settings': {
-      id: '/_portal/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof PortalSettingsRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/_portal/report-cards': {
-      id: '/_portal/report-cards'
-      path: '/report-cards'
-      fullPath: '/report-cards'
-      preLoaderRoute: typeof PortalReportCardsRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/_portal/profile': {
-      id: '/_portal/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof PortalProfileRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/_portal/noticeboard': {
-      id: '/_portal/noticeboard'
-      path: '/noticeboard'
-      fullPath: '/noticeboard'
-      preLoaderRoute: typeof PortalNoticeboardRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/_portal/homework': {
-      id: '/_portal/homework'
-      path: '/homework'
-      fullPath: '/homework'
-      preLoaderRoute: typeof PortalHomeworkRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/_portal/gallery': {
-      id: '/_portal/gallery'
-      path: '/gallery'
-      fullPath: '/gallery'
-      preLoaderRoute: typeof PortalGalleryRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/_portal/fees': {
-      id: '/_portal/fees'
-      path: '/fees'
-      fullPath: '/fees'
-      preLoaderRoute: typeof PortalFeesRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/_portal/documents': {
-      id: '/_portal/documents'
-      path: '/documents'
-      fullPath: '/documents'
-      preLoaderRoute: typeof PortalDocumentsRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/_portal/diary': {
-      id: '/_portal/diary'
-      path: '/diary'
-      fullPath: '/diary'
-      preLoaderRoute: typeof PortalDiaryRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/_portal/dashboard': {
-      id: '/_portal/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof PortalDashboardRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/_portal/calendar': {
-      id: '/_portal/calendar'
-      path: '/calendar'
-      fullPath: '/calendar'
-      preLoaderRoute: typeof PortalCalendarRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/_portal/cafeteria': {
-      id: '/_portal/cafeteria'
-      path: '/cafeteria'
-      fullPath: '/cafeteria'
-      preLoaderRoute: typeof PortalCafeteriaRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/_portal/bus': {
-      id: '/_portal/bus'
-      path: '/bus'
-      fullPath: '/bus'
-      preLoaderRoute: typeof PortalBusRouteImport
+    '/_portal/academics': {
+      id: '/_portal/academics'
+      path: '/academics'
+      fullPath: '/academics'
+      preLoaderRoute: typeof PortalAcademicsRouteImport
       parentRoute: typeof PortalRoute
     }
     '/_portal/attendance': {
@@ -939,12 +1576,712 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalAttendanceRouteImport
       parentRoute: typeof PortalRoute
     }
-    '/_portal/academics': {
-      id: '/_portal/academics'
-      path: '/academics'
-      fullPath: '/academics'
-      preLoaderRoute: typeof PortalAcademicsRouteImport
+    '/_portal/bus': {
+      id: '/_portal/bus'
+      path: '/bus'
+      fullPath: '/bus'
+      preLoaderRoute: typeof PortalBusRouteImport
       parentRoute: typeof PortalRoute
+    }
+    '/_portal/cafeteria': {
+      id: '/_portal/cafeteria'
+      path: '/cafeteria'
+      fullPath: '/cafeteria'
+      preLoaderRoute: typeof PortalCafeteriaRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/_portal/calendar': {
+      id: '/_portal/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof PortalCalendarRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/_portal/dashboard': {
+      id: '/_portal/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof PortalDashboardRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/_portal/diary': {
+      id: '/_portal/diary'
+      path: '/diary'
+      fullPath: '/diary'
+      preLoaderRoute: typeof PortalDiaryRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/_portal/documents': {
+      id: '/_portal/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof PortalDocumentsRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/_portal/fees': {
+      id: '/_portal/fees'
+      path: '/fees'
+      fullPath: '/fees'
+      preLoaderRoute: typeof PortalFeesRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/_portal/gallery': {
+      id: '/_portal/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof PortalGalleryRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/_portal/homework': {
+      id: '/_portal/homework'
+      path: '/homework'
+      fullPath: '/homework'
+      preLoaderRoute: typeof PortalHomeworkRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/_portal/noticeboard': {
+      id: '/_portal/noticeboard'
+      path: '/noticeboard'
+      fullPath: '/noticeboard'
+      preLoaderRoute: typeof PortalNoticeboardRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/_portal/profile': {
+      id: '/_portal/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof PortalProfileRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/_portal/report-cards': {
+      id: '/_portal/report-cards'
+      path: '/report-cards'
+      fullPath: '/report-cards'
+      preLoaderRoute: typeof PortalReportCardsRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/_portal/settings': {
+      id: '/_portal/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof PortalSettingsRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/_portal/timetable': {
+      id: '/_portal/timetable'
+      path: '/timetable'
+      fullPath: '/timetable'
+      preLoaderRoute: typeof PortalTimetableRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/ceo-portal/': {
+      id: '/ceo-portal/'
+      path: '/'
+      fullPath: '/ceo-portal/'
+      preLoaderRoute: typeof CeoPortalIndexRouteImport
+      parentRoute: typeof CeoPortalRoute
+    }
+    '/ceo-portal/branches': {
+      id: '/ceo-portal/branches'
+      path: '/branches'
+      fullPath: '/ceo-portal/branches'
+      preLoaderRoute: typeof CeoPortalBranchesRouteImport
+      parentRoute: typeof CeoPortalRoute
+    }
+    '/ceo-portal/calendar': {
+      id: '/ceo-portal/calendar'
+      path: '/calendar'
+      fullPath: '/ceo-portal/calendar'
+      preLoaderRoute: typeof CeoPortalCalendarRouteImport
+      parentRoute: typeof CeoPortalRoute
+    }
+    '/ceo-portal/finance': {
+      id: '/ceo-portal/finance'
+      path: '/finance'
+      fullPath: '/ceo-portal/finance'
+      preLoaderRoute: typeof CeoPortalFinanceRouteImport
+      parentRoute: typeof CeoPortalRoute
+    }
+    '/ceo-portal/operations': {
+      id: '/ceo-portal/operations'
+      path: '/operations'
+      fullPath: '/ceo-portal/operations'
+      preLoaderRoute: typeof CeoPortalOperationsRouteImport
+      parentRoute: typeof CeoPortalRoute
+    }
+    '/ceo-portal/profile': {
+      id: '/ceo-portal/profile'
+      path: '/profile'
+      fullPath: '/ceo-portal/profile'
+      preLoaderRoute: typeof CeoPortalProfileRouteImport
+      parentRoute: typeof CeoPortalRoute
+    }
+    '/ceo-portal/reports': {
+      id: '/ceo-portal/reports'
+      path: '/reports'
+      fullPath: '/ceo-portal/reports'
+      preLoaderRoute: typeof CeoPortalReportsRouteImport
+      parentRoute: typeof CeoPortalRoute
+    }
+    '/ceo-portal/workforce': {
+      id: '/ceo-portal/workforce'
+      path: '/workforce'
+      fullPath: '/ceo-portal/workforce'
+      preLoaderRoute: typeof CeoPortalWorkforceRouteImport
+      parentRoute: typeof CeoPortalRoute
+    }
+    '/hr-portal/': {
+      id: '/hr-portal/'
+      path: '/'
+      fullPath: '/hr-portal/'
+      preLoaderRoute: typeof HrPortalIndexRouteImport
+      parentRoute: typeof HrPortalRoute
+    }
+    '/hr-portal/attendance-leave': {
+      id: '/hr-portal/attendance-leave'
+      path: '/attendance-leave'
+      fullPath: '/hr-portal/attendance-leave'
+      preLoaderRoute: typeof HrPortalAttendanceLeaveRouteImport
+      parentRoute: typeof HrPortalRoute
+    }
+    '/hr-portal/calendar': {
+      id: '/hr-portal/calendar'
+      path: '/calendar'
+      fullPath: '/hr-portal/calendar'
+      preLoaderRoute: typeof HrPortalCalendarRouteImport
+      parentRoute: typeof HrPortalRoute
+    }
+    '/hr-portal/departments': {
+      id: '/hr-portal/departments'
+      path: '/departments'
+      fullPath: '/hr-portal/departments'
+      preLoaderRoute: typeof HrPortalDepartmentsRouteImport
+      parentRoute: typeof HrPortalRoute
+    }
+    '/hr-portal/directory': {
+      id: '/hr-portal/directory'
+      path: '/directory'
+      fullPath: '/hr-portal/directory'
+      preLoaderRoute: typeof HrPortalDirectoryRouteImport
+      parentRoute: typeof HrPortalRoute
+    }
+    '/hr-portal/documents': {
+      id: '/hr-portal/documents'
+      path: '/documents'
+      fullPath: '/hr-portal/documents'
+      preLoaderRoute: typeof HrPortalDocumentsRouteImport
+      parentRoute: typeof HrPortalRoute
+    }
+    '/hr-portal/payroll': {
+      id: '/hr-portal/payroll'
+      path: '/payroll'
+      fullPath: '/hr-portal/payroll'
+      preLoaderRoute: typeof HrPortalPayrollRouteImport
+      parentRoute: typeof HrPortalRoute
+    }
+    '/hr-portal/performance': {
+      id: '/hr-portal/performance'
+      path: '/performance'
+      fullPath: '/hr-portal/performance'
+      preLoaderRoute: typeof HrPortalPerformanceRouteImport
+      parentRoute: typeof HrPortalRoute
+    }
+    '/hr-portal/profile': {
+      id: '/hr-portal/profile'
+      path: '/profile'
+      fullPath: '/hr-portal/profile'
+      preLoaderRoute: typeof HrPortalProfileRouteImport
+      parentRoute: typeof HrPortalRoute
+    }
+    '/hr-portal/recruitment': {
+      id: '/hr-portal/recruitment'
+      path: '/recruitment'
+      fullPath: '/hr-portal/recruitment'
+      preLoaderRoute: typeof HrPortalRecruitmentRouteImport
+      parentRoute: typeof HrPortalRoute
+    }
+    '/hr-portal/reports': {
+      id: '/hr-portal/reports'
+      path: '/reports'
+      fullPath: '/hr-portal/reports'
+      preLoaderRoute: typeof HrPortalReportsRouteImport
+      parentRoute: typeof HrPortalRoute
+    }
+    '/hr-portal/settings': {
+      id: '/hr-portal/settings'
+      path: '/settings'
+      fullPath: '/hr-portal/settings'
+      preLoaderRoute: typeof HrPortalSettingsRouteImport
+      parentRoute: typeof HrPortalRoute
+    }
+    '/hr-portal/training': {
+      id: '/hr-portal/training'
+      path: '/training'
+      fullPath: '/hr-portal/training'
+      preLoaderRoute: typeof HrPortalTrainingRouteImport
+      parentRoute: typeof HrPortalRoute
+    }
+    '/parent-portal/': {
+      id: '/parent-portal/'
+      path: '/'
+      fullPath: '/parent-portal/'
+      preLoaderRoute: typeof ParentPortalIndexRouteImport
+      parentRoute: typeof ParentPortalRoute
+    }
+    '/parent-portal/academics': {
+      id: '/parent-portal/academics'
+      path: '/academics'
+      fullPath: '/parent-portal/academics'
+      preLoaderRoute: typeof ParentPortalAcademicsRouteImport
+      parentRoute: typeof ParentPortalRoute
+    }
+    '/parent-portal/attendance': {
+      id: '/parent-portal/attendance'
+      path: '/attendance'
+      fullPath: '/parent-portal/attendance'
+      preLoaderRoute: typeof ParentPortalAttendanceRouteImport
+      parentRoute: typeof ParentPortalRoute
+    }
+    '/parent-portal/children': {
+      id: '/parent-portal/children'
+      path: '/children'
+      fullPath: '/parent-portal/children'
+      preLoaderRoute: typeof ParentPortalChildrenRouteImport
+      parentRoute: typeof ParentPortalRoute
+    }
+    '/parent-portal/documents': {
+      id: '/parent-portal/documents'
+      path: '/documents'
+      fullPath: '/parent-portal/documents'
+      preLoaderRoute: typeof ParentPortalDocumentsRouteImport
+      parentRoute: typeof ParentPortalRoute
+    }
+    '/parent-portal/fees': {
+      id: '/parent-portal/fees'
+      path: '/fees'
+      fullPath: '/parent-portal/fees'
+      preLoaderRoute: typeof ParentPortalFeesRouteImport
+      parentRoute: typeof ParentPortalRoute
+    }
+    '/parent-portal/messages': {
+      id: '/parent-portal/messages'
+      path: '/messages'
+      fullPath: '/parent-portal/messages'
+      preLoaderRoute: typeof ParentPortalMessagesRouteImport
+      parentRoute: typeof ParentPortalRoute
+    }
+    '/parent-portal/notifications': {
+      id: '/parent-portal/notifications'
+      path: '/notifications'
+      fullPath: '/parent-portal/notifications'
+      preLoaderRoute: typeof ParentPortalNotificationsRouteImport
+      parentRoute: typeof ParentPortalRoute
+    }
+    '/parent-portal/profile': {
+      id: '/parent-portal/profile'
+      path: '/profile'
+      fullPath: '/parent-portal/profile'
+      preLoaderRoute: typeof ParentPortalProfileRouteImport
+      parentRoute: typeof ParentPortalRoute
+    }
+    '/parent-portal/transport': {
+      id: '/parent-portal/transport'
+      path: '/transport'
+      fullPath: '/parent-portal/transport'
+      preLoaderRoute: typeof ParentPortalTransportRouteImport
+      parentRoute: typeof ParentPortalRoute
+    }
+    '/security-portal/': {
+      id: '/security-portal/'
+      path: '/'
+      fullPath: '/security-portal/'
+      preLoaderRoute: typeof SecurityPortalIndexRouteImport
+      parentRoute: typeof SecurityPortalRoute
+    }
+    '/security-portal/calendar': {
+      id: '/security-portal/calendar'
+      path: '/calendar'
+      fullPath: '/security-portal/calendar'
+      preLoaderRoute: typeof SecurityPortalCalendarRouteImport
+      parentRoute: typeof SecurityPortalRoute
+    }
+    '/security-portal/profile': {
+      id: '/security-portal/profile'
+      path: '/profile'
+      fullPath: '/security-portal/profile'
+      preLoaderRoute: typeof SecurityPortalProfileRouteImport
+      parentRoute: typeof SecurityPortalRoute
+    }
+    '/staff-portal/': {
+      id: '/staff-portal/'
+      path: '/'
+      fullPath: '/staff-portal/'
+      preLoaderRoute: typeof StaffPortalIndexRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/admissions': {
+      id: '/staff-portal/admissions'
+      path: '/admissions'
+      fullPath: '/staff-portal/admissions'
+      preLoaderRoute: typeof StaffPortalAdmissionsRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/assessment': {
+      id: '/staff-portal/assessment'
+      path: '/assessment'
+      fullPath: '/staff-portal/assessment'
+      preLoaderRoute: typeof StaffPortalAssessmentRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/attendance': {
+      id: '/staff-portal/attendance'
+      path: '/attendance'
+      fullPath: '/staff-portal/attendance'
+      preLoaderRoute: typeof StaffPortalAttendanceRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/cafeteria-booklets': {
+      id: '/staff-portal/cafeteria-booklets'
+      path: '/cafeteria-booklets'
+      fullPath: '/staff-portal/cafeteria-booklets'
+      preLoaderRoute: typeof StaffPortalCafeteriaBookletsRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/calendar': {
+      id: '/staff-portal/calendar'
+      path: '/calendar'
+      fullPath: '/staff-portal/calendar'
+      preLoaderRoute: typeof StaffPortalCalendarRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/cce': {
+      id: '/staff-portal/cce'
+      path: '/cce'
+      fullPath: '/staff-portal/cce'
+      preLoaderRoute: typeof StaffPortalCceRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/classes': {
+      id: '/staff-portal/classes'
+      path: '/classes'
+      fullPath: '/staff-portal/classes'
+      preLoaderRoute: typeof StaffPortalClassesRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/classwork': {
+      id: '/staff-portal/classwork'
+      path: '/classwork'
+      fullPath: '/staff-portal/classwork'
+      preLoaderRoute: typeof StaffPortalClassworkRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/curriculum': {
+      id: '/staff-portal/curriculum'
+      path: '/curriculum'
+      fullPath: '/staff-portal/curriculum'
+      preLoaderRoute: typeof StaffPortalCurriculumRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/diary': {
+      id: '/staff-portal/diary'
+      path: '/diary'
+      fullPath: '/staff-portal/diary'
+      preLoaderRoute: typeof StaffPortalDiaryRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/enquiry': {
+      id: '/staff-portal/enquiry'
+      path: '/enquiry'
+      fullPath: '/staff-portal/enquiry'
+      preLoaderRoute: typeof StaffPortalEnquiryRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/examinations': {
+      id: '/staff-portal/examinations'
+      path: '/examinations'
+      fullPath: '/staff-portal/examinations'
+      preLoaderRoute: typeof StaffPortalExaminationsRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/fee-collection': {
+      id: '/staff-portal/fee-collection'
+      path: '/fee-collection'
+      fullPath: '/staff-portal/fee-collection'
+      preLoaderRoute: typeof StaffPortalFeeCollectionRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/fee-setup': {
+      id: '/staff-portal/fee-setup'
+      path: '/fee-setup'
+      fullPath: '/staff-portal/fee-setup'
+      preLoaderRoute: typeof StaffPortalFeeSetupRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/homework': {
+      id: '/staff-portal/homework'
+      path: '/homework'
+      fullPath: '/staff-portal/homework'
+      preLoaderRoute: typeof StaffPortalHomeworkRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/magical-moments': {
+      id: '/staff-portal/magical-moments'
+      path: '/magical-moments'
+      fullPath: '/staff-portal/magical-moments'
+      preLoaderRoute: typeof StaffPortalMagicalMomentsRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/master-data': {
+      id: '/staff-portal/master-data'
+      path: '/master-data'
+      fullPath: '/staff-portal/master-data'
+      preLoaderRoute: typeof StaffPortalMasterDataRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/notices': {
+      id: '/staff-portal/notices'
+      path: '/notices'
+      fullPath: '/staff-portal/notices'
+      preLoaderRoute: typeof StaffPortalNoticesRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/parents': {
+      id: '/staff-portal/parents'
+      path: '/parents'
+      fullPath: '/staff-portal/parents'
+      preLoaderRoute: typeof StaffPortalParentsRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/profile': {
+      id: '/staff-portal/profile'
+      path: '/profile'
+      fullPath: '/staff-portal/profile'
+      preLoaderRoute: typeof StaffPortalProfileRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/publications': {
+      id: '/staff-portal/publications'
+      path: '/publications'
+      fullPath: '/staff-portal/publications'
+      preLoaderRoute: typeof StaffPortalPublicationsRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/regularization': {
+      id: '/staff-portal/regularization'
+      path: '/regularization'
+      fullPath: '/staff-portal/regularization'
+      preLoaderRoute: typeof StaffPortalRegularizationRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/reports': {
+      id: '/staff-portal/reports'
+      path: '/reports'
+      fullPath: '/staff-portal/reports'
+      preLoaderRoute: typeof StaffPortalReportsRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/self-service': {
+      id: '/staff-portal/self-service'
+      path: '/self-service'
+      fullPath: '/staff-portal/self-service'
+      preLoaderRoute: typeof StaffPortalSelfServiceRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/students': {
+      id: '/staff-portal/students'
+      path: '/students'
+      fullPath: '/staff-portal/students'
+      preLoaderRoute: typeof StaffPortalStudentsRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/teacher-attendance': {
+      id: '/staff-portal/teacher-attendance'
+      path: '/teacher-attendance'
+      fullPath: '/staff-portal/teacher-attendance'
+      preLoaderRoute: typeof StaffPortalTeacherAttendanceRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/teachers': {
+      id: '/staff-portal/teachers'
+      path: '/teachers'
+      fullPath: '/staff-portal/teachers'
+      preLoaderRoute: typeof StaffPortalTeachersRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/timetable': {
+      id: '/staff-portal/timetable'
+      path: '/timetable'
+      fullPath: '/staff-portal/timetable'
+      preLoaderRoute: typeof StaffPortalTimetableRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/staff-portal/transport': {
+      id: '/staff-portal/transport'
+      path: '/transport'
+      fullPath: '/staff-portal/transport'
+      preLoaderRoute: typeof StaffPortalTransportRouteImport
+      parentRoute: typeof StaffPortalRoute
+    }
+    '/teacher-portal/': {
+      id: '/teacher-portal/'
+      path: '/'
+      fullPath: '/teacher-portal/'
+      preLoaderRoute: typeof TeacherPortalIndexRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/assessment': {
+      id: '/teacher-portal/assessment'
+      path: '/assessment'
+      fullPath: '/teacher-portal/assessment'
+      preLoaderRoute: typeof TeacherPortalAssessmentRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/attendance': {
+      id: '/teacher-portal/attendance'
+      path: '/attendance'
+      fullPath: '/teacher-portal/attendance'
+      preLoaderRoute: typeof TeacherPortalAttendanceRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/calendar': {
+      id: '/teacher-portal/calendar'
+      path: '/calendar'
+      fullPath: '/teacher-portal/calendar'
+      preLoaderRoute: typeof TeacherPortalCalendarRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/cce': {
+      id: '/teacher-portal/cce'
+      path: '/cce'
+      fullPath: '/teacher-portal/cce'
+      preLoaderRoute: typeof TeacherPortalCceRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/classes': {
+      id: '/teacher-portal/classes'
+      path: '/classes'
+      fullPath: '/teacher-portal/classes'
+      preLoaderRoute: typeof TeacherPortalClassesRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/classwork': {
+      id: '/teacher-portal/classwork'
+      path: '/classwork'
+      fullPath: '/teacher-portal/classwork'
+      preLoaderRoute: typeof TeacherPortalClassworkRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/diary': {
+      id: '/teacher-portal/diary'
+      path: '/diary'
+      fullPath: '/teacher-portal/diary'
+      preLoaderRoute: typeof TeacherPortalDiaryRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/enquiry': {
+      id: '/teacher-portal/enquiry'
+      path: '/enquiry'
+      fullPath: '/teacher-portal/enquiry'
+      preLoaderRoute: typeof TeacherPortalEnquiryRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/examinations': {
+      id: '/teacher-portal/examinations'
+      path: '/examinations'
+      fullPath: '/teacher-portal/examinations'
+      preLoaderRoute: typeof TeacherPortalExaminationsRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/homework': {
+      id: '/teacher-portal/homework'
+      path: '/homework'
+      fullPath: '/teacher-portal/homework'
+      preLoaderRoute: typeof TeacherPortalHomeworkRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/magical-moments': {
+      id: '/teacher-portal/magical-moments'
+      path: '/magical-moments'
+      fullPath: '/teacher-portal/magical-moments'
+      preLoaderRoute: typeof TeacherPortalMagicalMomentsRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/my-attendance': {
+      id: '/teacher-portal/my-attendance'
+      path: '/my-attendance'
+      fullPath: '/teacher-portal/my-attendance'
+      preLoaderRoute: typeof TeacherPortalMyAttendanceRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/notices': {
+      id: '/teacher-portal/notices'
+      path: '/notices'
+      fullPath: '/teacher-portal/notices'
+      preLoaderRoute: typeof TeacherPortalNoticesRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/parents': {
+      id: '/teacher-portal/parents'
+      path: '/parents'
+      fullPath: '/teacher-portal/parents'
+      preLoaderRoute: typeof TeacherPortalParentsRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/planner': {
+      id: '/teacher-portal/planner'
+      path: '/planner'
+      fullPath: '/teacher-portal/planner'
+      preLoaderRoute: typeof TeacherPortalPlannerRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/profile': {
+      id: '/teacher-portal/profile'
+      path: '/profile'
+      fullPath: '/teacher-portal/profile'
+      preLoaderRoute: typeof TeacherPortalProfileRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/pupa': {
+      id: '/teacher-portal/pupa'
+      path: '/pupa'
+      fullPath: '/teacher-portal/pupa'
+      preLoaderRoute: typeof TeacherPortalPupaRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/regularization': {
+      id: '/teacher-portal/regularization'
+      path: '/regularization'
+      fullPath: '/teacher-portal/regularization'
+      preLoaderRoute: typeof TeacherPortalRegularizationRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/reports': {
+      id: '/teacher-portal/reports'
+      path: '/reports'
+      fullPath: '/teacher-portal/reports'
+      preLoaderRoute: typeof TeacherPortalReportsRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/students': {
+      id: '/teacher-portal/students'
+      path: '/students'
+      fullPath: '/teacher-portal/students'
+      preLoaderRoute: typeof TeacherPortalStudentsRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/teacher-portal/timetable': {
+      id: '/teacher-portal/timetable'
+      path: '/timetable'
+      fullPath: '/teacher-portal/timetable'
+      preLoaderRoute: typeof TeacherPortalTimetableRouteImport
+      parentRoute: typeof TeacherPortalRoute
+    }
+    '/public/documents/$slug': {
+      id: '/public/documents/$slug'
+      path: '/public/documents/$slug'
+      fullPath: '/public/documents/$slug'
+      preLoaderRoute: typeof PublicDocumentsSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -990,33 +2327,177 @@ const PortalRouteChildren: PortalRouteChildren = {
 const PortalRouteWithChildren =
   PortalRoute._addFileChildren(PortalRouteChildren)
 
+interface CeoPortalRouteChildren {
+  CeoPortalBranchesRoute: typeof CeoPortalBranchesRoute
+  CeoPortalCalendarRoute: typeof CeoPortalCalendarRoute
+  CeoPortalFinanceRoute: typeof CeoPortalFinanceRoute
+  CeoPortalOperationsRoute: typeof CeoPortalOperationsRoute
+  CeoPortalProfileRoute: typeof CeoPortalProfileRoute
+  CeoPortalReportsRoute: typeof CeoPortalReportsRoute
+  CeoPortalWorkforceRoute: typeof CeoPortalWorkforceRoute
+  CeoPortalIndexRoute: typeof CeoPortalIndexRoute
+}
+
+const CeoPortalRouteChildren: CeoPortalRouteChildren = {
+  CeoPortalBranchesRoute: CeoPortalBranchesRoute,
+  CeoPortalCalendarRoute: CeoPortalCalendarRoute,
+  CeoPortalFinanceRoute: CeoPortalFinanceRoute,
+  CeoPortalOperationsRoute: CeoPortalOperationsRoute,
+  CeoPortalProfileRoute: CeoPortalProfileRoute,
+  CeoPortalReportsRoute: CeoPortalReportsRoute,
+  CeoPortalWorkforceRoute: CeoPortalWorkforceRoute,
+  CeoPortalIndexRoute: CeoPortalIndexRoute,
+}
+
+const CeoPortalRouteWithChildren = CeoPortalRoute._addFileChildren(
+  CeoPortalRouteChildren,
+)
+
+interface HrPortalRouteChildren {
+  HrPortalAttendanceLeaveRoute: typeof HrPortalAttendanceLeaveRoute
+  HrPortalCalendarRoute: typeof HrPortalCalendarRoute
+  HrPortalDepartmentsRoute: typeof HrPortalDepartmentsRoute
+  HrPortalDirectoryRoute: typeof HrPortalDirectoryRoute
+  HrPortalDocumentsRoute: typeof HrPortalDocumentsRoute
+  HrPortalPayrollRoute: typeof HrPortalPayrollRoute
+  HrPortalPerformanceRoute: typeof HrPortalPerformanceRoute
+  HrPortalProfileRoute: typeof HrPortalProfileRoute
+  HrPortalRecruitmentRoute: typeof HrPortalRecruitmentRoute
+  HrPortalReportsRoute: typeof HrPortalReportsRoute
+  HrPortalSettingsRoute: typeof HrPortalSettingsRoute
+  HrPortalTrainingRoute: typeof HrPortalTrainingRoute
+  HrPortalIndexRoute: typeof HrPortalIndexRoute
+}
+
+const HrPortalRouteChildren: HrPortalRouteChildren = {
+  HrPortalAttendanceLeaveRoute: HrPortalAttendanceLeaveRoute,
+  HrPortalCalendarRoute: HrPortalCalendarRoute,
+  HrPortalDepartmentsRoute: HrPortalDepartmentsRoute,
+  HrPortalDirectoryRoute: HrPortalDirectoryRoute,
+  HrPortalDocumentsRoute: HrPortalDocumentsRoute,
+  HrPortalPayrollRoute: HrPortalPayrollRoute,
+  HrPortalPerformanceRoute: HrPortalPerformanceRoute,
+  HrPortalProfileRoute: HrPortalProfileRoute,
+  HrPortalRecruitmentRoute: HrPortalRecruitmentRoute,
+  HrPortalReportsRoute: HrPortalReportsRoute,
+  HrPortalSettingsRoute: HrPortalSettingsRoute,
+  HrPortalTrainingRoute: HrPortalTrainingRoute,
+  HrPortalIndexRoute: HrPortalIndexRoute,
+}
+
+const HrPortalRouteWithChildren = HrPortalRoute._addFileChildren(
+  HrPortalRouteChildren,
+)
+
+interface ParentPortalRouteChildren {
+  ParentPortalAcademicsRoute: typeof ParentPortalAcademicsRoute
+  ParentPortalAttendanceRoute: typeof ParentPortalAttendanceRoute
+  ParentPortalChildrenRoute: typeof ParentPortalChildrenRoute
+  ParentPortalDocumentsRoute: typeof ParentPortalDocumentsRoute
+  ParentPortalFeesRoute: typeof ParentPortalFeesRoute
+  ParentPortalMessagesRoute: typeof ParentPortalMessagesRoute
+  ParentPortalNotificationsRoute: typeof ParentPortalNotificationsRoute
+  ParentPortalProfileRoute: typeof ParentPortalProfileRoute
+  ParentPortalTransportRoute: typeof ParentPortalTransportRoute
+  ParentPortalIndexRoute: typeof ParentPortalIndexRoute
+}
+
+const ParentPortalRouteChildren: ParentPortalRouteChildren = {
+  ParentPortalAcademicsRoute: ParentPortalAcademicsRoute,
+  ParentPortalAttendanceRoute: ParentPortalAttendanceRoute,
+  ParentPortalChildrenRoute: ParentPortalChildrenRoute,
+  ParentPortalDocumentsRoute: ParentPortalDocumentsRoute,
+  ParentPortalFeesRoute: ParentPortalFeesRoute,
+  ParentPortalMessagesRoute: ParentPortalMessagesRoute,
+  ParentPortalNotificationsRoute: ParentPortalNotificationsRoute,
+  ParentPortalProfileRoute: ParentPortalProfileRoute,
+  ParentPortalTransportRoute: ParentPortalTransportRoute,
+  ParentPortalIndexRoute: ParentPortalIndexRoute,
+}
+
+const ParentPortalRouteWithChildren = ParentPortalRoute._addFileChildren(
+  ParentPortalRouteChildren,
+)
+
+interface SecurityPortalRouteChildren {
+  SecurityPortalCalendarRoute: typeof SecurityPortalCalendarRoute
+  SecurityPortalProfileRoute: typeof SecurityPortalProfileRoute
+  SecurityPortalIndexRoute: typeof SecurityPortalIndexRoute
+}
+
+const SecurityPortalRouteChildren: SecurityPortalRouteChildren = {
+  SecurityPortalCalendarRoute: SecurityPortalCalendarRoute,
+  SecurityPortalProfileRoute: SecurityPortalProfileRoute,
+  SecurityPortalIndexRoute: SecurityPortalIndexRoute,
+}
+
+const SecurityPortalRouteWithChildren = SecurityPortalRoute._addFileChildren(
+  SecurityPortalRouteChildren,
+)
+
 interface StaffPortalRouteChildren {
+  StaffPortalAdmissionsRoute: typeof StaffPortalAdmissionsRoute
+  StaffPortalAssessmentRoute: typeof StaffPortalAssessmentRoute
   StaffPortalAttendanceRoute: typeof StaffPortalAttendanceRoute
+  StaffPortalCafeteriaBookletsRoute: typeof StaffPortalCafeteriaBookletsRoute
+  StaffPortalCalendarRoute: typeof StaffPortalCalendarRoute
+  StaffPortalCceRoute: typeof StaffPortalCceRoute
   StaffPortalClassesRoute: typeof StaffPortalClassesRoute
+  StaffPortalClassworkRoute: typeof StaffPortalClassworkRoute
+  StaffPortalCurriculumRoute: typeof StaffPortalCurriculumRoute
+  StaffPortalDiaryRoute: typeof StaffPortalDiaryRoute
+  StaffPortalEnquiryRoute: typeof StaffPortalEnquiryRoute
+  StaffPortalExaminationsRoute: typeof StaffPortalExaminationsRoute
+  StaffPortalFeeCollectionRoute: typeof StaffPortalFeeCollectionRoute
+  StaffPortalFeeSetupRoute: typeof StaffPortalFeeSetupRoute
   StaffPortalHomeworkRoute: typeof StaffPortalHomeworkRoute
+  StaffPortalMagicalMomentsRoute: typeof StaffPortalMagicalMomentsRoute
   StaffPortalMasterDataRoute: typeof StaffPortalMasterDataRoute
   StaffPortalNoticesRoute: typeof StaffPortalNoticesRoute
+  StaffPortalParentsRoute: typeof StaffPortalParentsRoute
   StaffPortalProfileRoute: typeof StaffPortalProfileRoute
+  StaffPortalPublicationsRoute: typeof StaffPortalPublicationsRoute
   StaffPortalRegularizationRoute: typeof StaffPortalRegularizationRoute
+  StaffPortalReportsRoute: typeof StaffPortalReportsRoute
+  StaffPortalSelfServiceRoute: typeof StaffPortalSelfServiceRoute
   StaffPortalStudentsRoute: typeof StaffPortalStudentsRoute
   StaffPortalTeacherAttendanceRoute: typeof StaffPortalTeacherAttendanceRoute
   StaffPortalTeachersRoute: typeof StaffPortalTeachersRoute
   StaffPortalTimetableRoute: typeof StaffPortalTimetableRoute
+  StaffPortalTransportRoute: typeof StaffPortalTransportRoute
   StaffPortalIndexRoute: typeof StaffPortalIndexRoute
 }
 
 const StaffPortalRouteChildren: StaffPortalRouteChildren = {
+  StaffPortalAdmissionsRoute: StaffPortalAdmissionsRoute,
+  StaffPortalAssessmentRoute: StaffPortalAssessmentRoute,
   StaffPortalAttendanceRoute: StaffPortalAttendanceRoute,
+  StaffPortalCafeteriaBookletsRoute: StaffPortalCafeteriaBookletsRoute,
+  StaffPortalCalendarRoute: StaffPortalCalendarRoute,
+  StaffPortalCceRoute: StaffPortalCceRoute,
   StaffPortalClassesRoute: StaffPortalClassesRoute,
+  StaffPortalClassworkRoute: StaffPortalClassworkRoute,
+  StaffPortalCurriculumRoute: StaffPortalCurriculumRoute,
+  StaffPortalDiaryRoute: StaffPortalDiaryRoute,
+  StaffPortalEnquiryRoute: StaffPortalEnquiryRoute,
+  StaffPortalExaminationsRoute: StaffPortalExaminationsRoute,
+  StaffPortalFeeCollectionRoute: StaffPortalFeeCollectionRoute,
+  StaffPortalFeeSetupRoute: StaffPortalFeeSetupRoute,
   StaffPortalHomeworkRoute: StaffPortalHomeworkRoute,
+  StaffPortalMagicalMomentsRoute: StaffPortalMagicalMomentsRoute,
   StaffPortalMasterDataRoute: StaffPortalMasterDataRoute,
   StaffPortalNoticesRoute: StaffPortalNoticesRoute,
+  StaffPortalParentsRoute: StaffPortalParentsRoute,
   StaffPortalProfileRoute: StaffPortalProfileRoute,
+  StaffPortalPublicationsRoute: StaffPortalPublicationsRoute,
   StaffPortalRegularizationRoute: StaffPortalRegularizationRoute,
+  StaffPortalReportsRoute: StaffPortalReportsRoute,
+  StaffPortalSelfServiceRoute: StaffPortalSelfServiceRoute,
   StaffPortalStudentsRoute: StaffPortalStudentsRoute,
   StaffPortalTeacherAttendanceRoute: StaffPortalTeacherAttendanceRoute,
   StaffPortalTeachersRoute: StaffPortalTeachersRoute,
   StaffPortalTimetableRoute: StaffPortalTimetableRoute,
+  StaffPortalTransportRoute: StaffPortalTransportRoute,
   StaffPortalIndexRoute: StaffPortalIndexRoute,
 }
 
@@ -1025,32 +2506,50 @@ const StaffPortalRouteWithChildren = StaffPortalRoute._addFileChildren(
 )
 
 interface TeacherPortalRouteChildren {
+  TeacherPortalAssessmentRoute: typeof TeacherPortalAssessmentRoute
   TeacherPortalAttendanceRoute: typeof TeacherPortalAttendanceRoute
   TeacherPortalCalendarRoute: typeof TeacherPortalCalendarRoute
+  TeacherPortalCceRoute: typeof TeacherPortalCceRoute
   TeacherPortalClassesRoute: typeof TeacherPortalClassesRoute
+  TeacherPortalClassworkRoute: typeof TeacherPortalClassworkRoute
+  TeacherPortalDiaryRoute: typeof TeacherPortalDiaryRoute
+  TeacherPortalEnquiryRoute: typeof TeacherPortalEnquiryRoute
+  TeacherPortalExaminationsRoute: typeof TeacherPortalExaminationsRoute
   TeacherPortalHomeworkRoute: typeof TeacherPortalHomeworkRoute
+  TeacherPortalMagicalMomentsRoute: typeof TeacherPortalMagicalMomentsRoute
   TeacherPortalMyAttendanceRoute: typeof TeacherPortalMyAttendanceRoute
   TeacherPortalNoticesRoute: typeof TeacherPortalNoticesRoute
+  TeacherPortalParentsRoute: typeof TeacherPortalParentsRoute
   TeacherPortalPlannerRoute: typeof TeacherPortalPlannerRoute
   TeacherPortalProfileRoute: typeof TeacherPortalProfileRoute
   TeacherPortalPupaRoute: typeof TeacherPortalPupaRoute
   TeacherPortalRegularizationRoute: typeof TeacherPortalRegularizationRoute
+  TeacherPortalReportsRoute: typeof TeacherPortalReportsRoute
   TeacherPortalStudentsRoute: typeof TeacherPortalStudentsRoute
   TeacherPortalTimetableRoute: typeof TeacherPortalTimetableRoute
   TeacherPortalIndexRoute: typeof TeacherPortalIndexRoute
 }
 
 const TeacherPortalRouteChildren: TeacherPortalRouteChildren = {
+  TeacherPortalAssessmentRoute: TeacherPortalAssessmentRoute,
   TeacherPortalAttendanceRoute: TeacherPortalAttendanceRoute,
   TeacherPortalCalendarRoute: TeacherPortalCalendarRoute,
+  TeacherPortalCceRoute: TeacherPortalCceRoute,
   TeacherPortalClassesRoute: TeacherPortalClassesRoute,
+  TeacherPortalClassworkRoute: TeacherPortalClassworkRoute,
+  TeacherPortalDiaryRoute: TeacherPortalDiaryRoute,
+  TeacherPortalEnquiryRoute: TeacherPortalEnquiryRoute,
+  TeacherPortalExaminationsRoute: TeacherPortalExaminationsRoute,
   TeacherPortalHomeworkRoute: TeacherPortalHomeworkRoute,
+  TeacherPortalMagicalMomentsRoute: TeacherPortalMagicalMomentsRoute,
   TeacherPortalMyAttendanceRoute: TeacherPortalMyAttendanceRoute,
   TeacherPortalNoticesRoute: TeacherPortalNoticesRoute,
+  TeacherPortalParentsRoute: TeacherPortalParentsRoute,
   TeacherPortalPlannerRoute: TeacherPortalPlannerRoute,
   TeacherPortalProfileRoute: TeacherPortalProfileRoute,
   TeacherPortalPupaRoute: TeacherPortalPupaRoute,
   TeacherPortalRegularizationRoute: TeacherPortalRegularizationRoute,
+  TeacherPortalReportsRoute: TeacherPortalReportsRoute,
   TeacherPortalStudentsRoute: TeacherPortalStudentsRoute,
   TeacherPortalTimetableRoute: TeacherPortalTimetableRoute,
   TeacherPortalIndexRoute: TeacherPortalIndexRoute,
@@ -1064,10 +2563,19 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PortalRoute: PortalRouteWithChildren,
   AuthRoute: AuthRoute,
+  CeoRoute: CeoRoute,
+  CeoPortalRoute: CeoPortalRouteWithChildren,
+  HrRoute: HrRoute,
+  HrPortalRoute: HrPortalRouteWithChildren,
+  ParentRoute: ParentRoute,
+  ParentPortalRoute: ParentPortalRouteWithChildren,
+  SecurityRoute: SecurityRoute,
+  SecurityPortalRoute: SecurityPortalRouteWithChildren,
   StaffRoute: StaffRoute,
   StaffPortalRoute: StaffPortalRouteWithChildren,
   TeacherRoute: TeacherRoute,
   TeacherPortalRoute: TeacherPortalRouteWithChildren,
+  PublicDocumentsSlugRoute: PublicDocumentsSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

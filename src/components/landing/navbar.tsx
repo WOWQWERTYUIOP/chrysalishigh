@@ -24,18 +24,36 @@ export function LandingNav() {
 
         <div className="flex items-center gap-1 sm:gap-2">
           <Link
+            to="/parent"
+            className="whitespace-nowrap shrink-0 rounded-full px-3 py-2 text-sm font-medium text-[color:var(--ink-soft)] transition-colors hover:bg-paper/70 hover:text-[color:var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--signal)] sm:px-3.5"
+          >
+            Parent
+          </Link>
+          <Link
             to="/teacher"
-            className="rounded-full px-3 py-2 text-sm font-medium text-[color:var(--ink-soft)] transition-colors hover:bg-paper/70 hover:text-[color:var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--signal)] sm:px-4"
+            className="whitespace-nowrap shrink-0 rounded-full px-3 py-2 text-sm font-medium text-[color:var(--ink-soft)] transition-colors hover:bg-paper/70 hover:text-[color:var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--signal)] sm:px-3.5"
           >
             Teacher
           </Link>
           <Link
             to="/staff"
-            className="rounded-full px-3 py-2 text-sm font-medium text-[color:var(--ink-soft)] transition-colors hover:bg-paper/70 hover:text-[color:var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--signal)] sm:px-4"
+            className="whitespace-nowrap shrink-0 rounded-full px-3 py-2 text-sm font-medium text-[color:var(--ink-soft)] transition-colors hover:bg-paper/70 hover:text-[color:var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--signal)] sm:px-3.5"
           >
             Staff
           </Link>
-          <ThemeToggle className="ml-1" />
+          <Link
+            to="/hr"
+            className="hidden whitespace-nowrap shrink-0 rounded-full px-3 py-2 text-sm font-medium text-[color:var(--ink-soft)] transition-colors hover:bg-paper/70 hover:text-[color:var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--signal)] sm:inline-flex sm:px-3.5"
+          >
+            HR
+          </Link>
+          <Link
+            to="/ceo"
+            className="hidden whitespace-nowrap shrink-0 rounded-full px-3 py-2 text-sm font-medium text-[color:var(--ink-soft)] transition-colors hover:bg-paper/70 hover:text-[color:var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--signal)] sm:inline-flex sm:px-3.5"
+          >
+            CEO
+          </Link>
+          <ThemeToggle className="ml-1 shrink-0" />
         </div>
       </nav>
     </header>

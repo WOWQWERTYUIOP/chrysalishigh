@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Calendar } from "lucide-react";
-import { ComingSoon } from "@/components/portal/coming-soon";
+import { CalendarWorkspace } from "@/components/portal/calendar-workspace";
 
 export const Route = createFileRoute("/teacher-portal/calendar")({
-  component: () => <ComingSoon icon={Calendar} title="Calendar" description="Timetable, PTMs, exams and events — ships next." />,
+  component: TeacherCalendarPage,
 });
+
+function TeacherCalendarPage() {
+  return <CalendarWorkspace portalBase="teacher" />;
+}

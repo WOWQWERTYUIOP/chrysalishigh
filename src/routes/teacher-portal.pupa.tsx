@@ -14,63 +14,93 @@ import {
   StatusPill,
   TextArea,
 } from "@/components/portal/ui-kit";
-import {
-  ACADEMIC_YEAR,
-  DEMO_CLASS_ID,
-  TERMS,
-  getPupa,
-  listClasses,
-  listStudents,
-  qk,
-  savePupa,
-  type PupaReport,
-} from "@/lib/school-api";
+import { useAuth } from "@/hooks/use-auth";
+import { getStudentsInClasses, listScopedClassesWithStats } from "@/lib/staff-teacher-api";
+import { ACADEMIC_YEAR, TERMS, getPupa, qk, savePupa, type PupaReport } from "@/lib/school-api";
 
 export const Route = createFileRoute("/teacher-portal/pupa")({
   head: () => ({
     meta: [
       { title: "PUPA Reports — Chrysalis Teacher Portal" },
-      { name: "description", content: "Write, save and submit PUPA progress reports for each student and term." },
+      {
+        name: "description",
+        content: "Write, save and submit PUPA progress reports for each student and term.",
+      },
     ],
   }),
   component: PupaPage,
 });
 
 const FIELDS = [
-  { key: "strengths", label: "Student strengths", placeholder: "What is this student doing well this term?" },
-  { key: "improvements", label: "Areas for improvement", placeholder: "Where does the student need support?" },
-  { key: "observations", label: "Teacher observations", placeholder: "Classroom behaviour, participation, attitude…" },
-  { key: "parent_support", label: "Suggested parent support", placeholder: "How can the family help at home?" },
+  {
+    key: "strengths",
+    label: "Student strengths",
+    placeholder: "What is this student doing well this term?",
+  },
+  {
+    key: "improvements",
+    label: "Areas for improvement",
+    placeholder: "Where does the student need support?",
+  },
+  {
+    key: "observations",
+    label: "Teacher observations",
+    placeholder: "Classroom behaviour, participation, attitude…",
+  },
+  {
+    key: "parent_support",
+    label: "Suggested parent support",
+    placeholder: "How can the family help at home?",
+  },
   { key: "remarks", label: "Overall remarks", placeholder: "A closing summary for the parents." },
 ] as const;
 
 type FormState = Record<(typeof FIELDS)[number]["key"], string>;
-const EMPTY: FormState = { strengths: "", improvements: "", observations: "", parent_support: "", remarks: "" };
+const EMPTY: FormState = {
+  strengths: "",
+  improvements: "",
+  observations: "",
+  parent_support: "",
+  remarks: "",
+};
 
 function PupaPage() {
+  const { user, roles, profile } = useAuth();
   const qc = useQueryClient();
-  const [classId, setClassId] = useState(DEMO_CLASS_ID);
+
+  const classes = useMemo(
+    () => listScopedClassesWithStats({ userId: user?.id, roles, branchId: profile?.campus_id }),
+    [user?.id, roles, profile?.campus_id],
+  );
+
+  const [classId, setClassId] = useState(() => classes[0]?.id ?? "");
+  const activeClassId = classes.some((c) => c.id === classId) ? classId : (classes[0]?.id ?? "");
   const [studentId, setStudentId] = useState<string>("");
   const [term, setTerm] = useState<string>(TERMS[0]);
   const [form, setForm] = useState<FormState>(EMPTY);
   const [errors, setErrors] = useState<Partial<FormState>>({});
 
-  const classesQ = useQuery({ queryKey: qk.classes, queryFn: listClasses, staleTime: 300_000 });
-  const studentsQ = useQuery({ queryKey: qk.students, queryFn: listStudents, staleTime: 300_000 });
-
   const students = useMemo(
-    () => (studentsQ.data ?? []).filter((s) => s.class_id === classId),
-    [studentsQ.data, classId],
+    () =>
+      activeClassId
+        ? getStudentsInClasses([activeClassId], { userId: user?.id, roles, activeOnly: true }).sort(
+            (a, b) => a.roll_no - b.roll_no,
+          )
+        : [],
+    [activeClassId, user?.id, roles],
   );
+  const activeStudentId = students.some((s) => s.id === studentId)
+    ? studentId
+    : (students[0]?.id ?? "");
 
   useEffect(() => {
-    if (!studentId && students.length) setStudentId(students[0]!.id);
-  }, [students, studentId]);
+    if (studentId !== activeStudentId) setStudentId(activeStudentId);
+  }, [activeStudentId, studentId]);
 
   const reportQ = useQuery<PupaReport | null>({
-    queryKey: [...qk.pupa(studentId), term],
-    queryFn: () => getPupa(studentId, term),
-    enabled: !!studentId,
+    queryKey: [...qk.pupa(activeStudentId), term],
+    queryFn: () => getPupa(activeStudentId, term),
+    enabled: !!activeStudentId,
   });
 
   useEffect(() => {
@@ -87,18 +117,18 @@ function PupaPage() {
           }
         : EMPTY,
     );
-  }, [reportQ.data, studentId, term]);
+  }, [reportQ.data, activeStudentId, term]);
 
   const isFinal = reportQ.data?.status === "final";
   const [unlocked, setUnlocked] = useState(false);
-  useEffect(() => setUnlocked(false), [studentId, term]);
+  useEffect(() => setUnlocked(false), [activeStudentId, term]);
   const readOnly = isFinal && !unlocked;
 
   const save = useMutation({
     mutationFn: (status: "draft" | "final") =>
       savePupa({
-        student_id: studentId,
-        class_id: classId,
+        student_id: activeStudentId,
+        class_id: activeClassId,
         term,
         strengths: form.strengths,
         improvements: form.improvements,
@@ -110,7 +140,7 @@ function PupaPage() {
     onSuccess: (_d, status) => {
       toast.success(status === "final" ? "Final report submitted" : "Draft saved");
       setUnlocked(false);
-      void qc.invalidateQueries({ queryKey: qk.pupa(studentId) });
+      void qc.invalidateQueries({ queryKey: qk.pupa(activeStudentId) });
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Could not save the report"),
   });
@@ -119,14 +149,15 @@ function PupaPage() {
     const next: Partial<FormState> = {};
     for (const f of FIELDS) {
       const value = form[f.key].trim();
-      if (forFinal && value.length < 20) next[f.key] = "Please write at least a couple of sentences before submitting.";
+      if (forFinal && value.length < 20)
+        next[f.key] = "Please write at least a couple of sentences before submitting.";
       else if (!forFinal && value && value.length < 5) next[f.key] = "Too short.";
     }
     setErrors(next);
     return Object.keys(next).length === 0;
   }
 
-  const selectedStudent = students.find((s) => s.id === studentId);
+  const selectedStudent = students.find((s) => s.id === activeStudentId);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
@@ -137,19 +168,28 @@ function PupaPage() {
         actions={reportQ.data ? <StatusPill status={reportQ.data.status} /> : undefined}
       />
 
-      <SectionCard title="Selection" description="Choose the class, student, academic year and term.">
+      <SectionCard
+        title="Selection"
+        description="Choose the class, student, academic year and term."
+      >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Class">
-            <Select value={classId} onChange={(e) => { setClassId(e.target.value); setStudentId(""); }}>
-              {(classesQ.data ?? []).map((c) => (
+            <Select
+              value={activeClassId}
+              onChange={(e) => {
+                setClassId(e.target.value);
+                setStudentId("");
+              }}
+            >
+              {classes.map((c) => (
                 <option key={c.id} value={c.id}>
-                  Grade {c.grade} · {c.section}
+                  {c.label}
                 </option>
               ))}
             </Select>
           </Field>
           <Field label="Student">
-            <Select value={studentId} onChange={(e) => setStudentId(e.target.value)}>
+            <Select value={activeStudentId} onChange={(e) => setStudentId(e.target.value)}>
               {students.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.roll_no}. {s.full_name}
@@ -209,7 +249,7 @@ function PupaPage() {
               {!readOnly && (
                 <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
                   <GhostButton
-                    disabled={save.isPending || !studentId}
+                    disabled={save.isPending || !activeStudentId}
                     onClick={() => {
                       if (validate(false)) save.mutate("draft");
                     }}
@@ -218,10 +258,11 @@ function PupaPage() {
                   </GhostButton>
                   <PrimaryButton
                     loading={save.isPending}
-                    disabled={!studentId}
+                    disabled={!activeStudentId}
                     onClick={() => {
                       if (validate(true)) save.mutate("final");
-                      else toast.error("Complete every section before submitting the final report.");
+                      else
+                        toast.error("Complete every section before submitting the final report.");
                     }}
                   >
                     <Send className="h-4 w-4" /> Submit final report

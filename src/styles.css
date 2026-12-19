@@ -44,7 +44,7 @@
   --color-muted-foreground: var(--ink-soft);
   --color-accent: var(--paper-2);
   --color-accent-foreground: var(--ink);
-  --color-destructive: #E5484D;
+  --color-destructive: #e5484d;
   --color-destructive-foreground: #ffffff;
   --color-border: var(--line);
   --color-input: var(--line);
@@ -59,10 +59,10 @@
   --color-paper: var(--paper);
   --color-line: var(--line);
 
-  --color-house-challengers: #E5484D;
-  --color-house-warriors: #2F5FE3;
-  --color-house-gladiators: #12B886;
-  --color-house-knights: #E6B800;
+  --color-house-challengers: #e5484d;
+  --color-house-warriors: #2f5fe3;
+  --color-house-gladiators: #12b886;
+  --color-house-knights: #e6b800;
 
   --color-sidebar: var(--paper);
   --color-sidebar-foreground: var(--ink);
@@ -83,31 +83,32 @@
 }
 
 :root {
-  --ink-blue: #16234A;
-  --signal: #2F5FE3;
+  --ink-blue: #16234a;
+  --signal: #2f5fe3;
   --signal-soft: rgba(47, 95, 227, 0.1);
-  --emerald: #12B886;
-  --violet: #7C5CFC;
-  --ember: #F5893D;
+  --emerald: #12b886;
+  --violet: #7c5cfc;
+  --ember: #f5893d;
 
-  --canvas: #F3F5FA;
-  --paper: #FFFFFF;
-  --paper-2: #F7F9FD;
-  --line: #E6E9F2;
-  --ink: #16234A;
-  --ink-soft: #5A6483;
+  --canvas: #f3f5fa;
+  --paper: #ffffff;
+  --paper-2: #f7f9fd;
+  --line: #e6e9f2;
+  --ink: #16234a;
+  --ink-soft: #5a6483;
 }
 
 .dark {
-  --canvas: #0A0E1A;
+  --canvas: #0a0e1a;
   --paper: #121826;
   --paper-2: #182031;
-  --line: #232B3D;
-  --ink: #EEF1F8;
-  --ink-soft: #9AA3BE;
+  --line: #232b3d;
+  --ink: #eef1f8;
+  --ink-soft: #9aa3be;
   --signal-soft: rgba(47, 95, 227, 0.18);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.6);
-  --shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 20px 48px -18px rgba(0, 0, 0, 0.8);
+  --shadow-card-hover:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 20px 48px -18px rgba(0, 0, 0, 0.8);
 }
 
 @layer base {
@@ -130,7 +131,11 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  h1, h2, h3, h4, h5 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
     font-family: var(--font-display);
     letter-spacing: -0.01em;
   }
@@ -159,7 +164,10 @@
   border: 1px solid var(--line);
   border-radius: 20px;
   box-shadow: var(--shadow-card);
-  transition: box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease;
+  transition:
+    box-shadow 200ms ease,
+    transform 200ms ease,
+    border-color 200ms ease;
 }
 
 @utility card-hover {
@@ -170,17 +178,49 @@
 }
 
 @keyframes aurora-drift {
-  0%   { transform: translate3d(-8%, -6%, 0) scale(1.1); }
-  50%  { transform: translate3d(6%, 4%, 0) scale(1.2); }
-  100% { transform: translate3d(-8%, -6%, 0) scale(1.1); }
+  0% {
+    transform: translate3d(-8%, -6%, 0) scale(1.1);
+  }
+  50% {
+    transform: translate3d(6%, 4%, 0) scale(1.2);
+  }
+  100% {
+    transform: translate3d(-8%, -6%, 0) scale(1.1);
+  }
 }
 @keyframes aurora-drift-2 {
-  0%   { transform: translate3d(6%, 4%, 0) scale(1.15); }
-  50%  { transform: translate3d(-6%, -2%, 0) scale(1.25); }
-  100% { transform: translate3d(6%, 4%, 0) scale(1.15); }
+  0% {
+    transform: translate3d(6%, 4%, 0) scale(1.15);
+  }
+  50% {
+    transform: translate3d(-6%, -2%, 0) scale(1.25);
+  }
+  100% {
+    transform: translate3d(6%, 4%, 0) scale(1.15);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aurora-blob { animation: none !important; }
-  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  .aurora-blob {
+    animation: none !important;
+  }
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  nav.fixed {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #16234a !important;
+  }
+  main {
+    padding: 0 !important;
+  }
 }

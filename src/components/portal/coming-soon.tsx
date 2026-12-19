@@ -18,7 +18,8 @@ export function ComingSoon({
         </div>
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-[color:var(--ink-soft)]">
-          {description ?? "This module is part of Stage 2. The data model is in place — the full UI ships next."}
+          {description ??
+            "This module is part of Stage 2. The data model is in place — the full UI ships next."}
         </p>
         <span className="mono mt-4 inline-block rounded-full border border-line bg-paper-2 px-3 py-1 text-[10px] uppercase tracking-[0.16em] text-[color:var(--ink-soft)]">
           Coming soon
@@ -43,7 +44,9 @@ export function PortalPageHeader({
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
         {eyebrow && (
-          <span className="mono text-[11px] uppercase tracking-[0.16em] text-[color:var(--signal)]">{eyebrow}</span>
+          <span className="mono text-[11px] uppercase tracking-[0.16em] text-[color:var(--signal)]">
+            {eyebrow}
+          </span>
         )}
         <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
         {description && (

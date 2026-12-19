@@ -12,9 +12,9 @@ function NoticesPage() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-8">
       <PortalPageHeader
-        eyebrow="Campus Admin"
-        title="Notices"
-        description="Publish announcements school-wide, to selected classes, or to individual students. Pin important ones to the top."
+        eyebrow="Campus Admin · Notice Board"
+        title="Notice Board"
+        description="Create Normal, Template, or SMS preview notices across Classes, Academic/Institution groups, Activities, Staff, and Transport routes."
       />
       <NoticeManager authorName={profile?.full_name ?? "School Office"} authorRole="admin" />
     </div>

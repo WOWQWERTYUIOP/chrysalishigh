@@ -1,12 +1,7 @@
-import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-
-/**
- * Student master-data import. Admin / superadmin only — the role check runs
- * server-side against user_roles, so a direct API call from a student or
- * teacher session is rejected regardless of what the UI shows.
- */
+import { hasRolePermission } from "@/lib/permissions";
+import { erpRepo } from "@/lib/storage/repository";
+import { makeUuid } from "@/lib/storage/seed";
 
 const rowSchema = z.object({
   rowNumber: z.number(),
@@ -44,94 +39,68 @@ export type ImportOutcome = {
   detail: string;
 };
 
-type Ctx = { supabase: any; userId: string };
-
-async function resolveAdminCampus(ctx: Ctx, requested?: string | null) {
-  const { data: roles } = await ctx.supabase
-    .from("user_roles")
-    .select("role, campus_id")
-    .eq("user_id", ctx.userId);
-  const list = (roles ?? []) as { role: string; campus_id: string | null }[];
-  const isSystem = list.some((r) => r.role === "system_admin");
-  const campusAdmin = list.find((r) => r.role === "campus_admin");
-  if (!isSystem && !campusAdmin) {
-    throw new Error("Forbidden: master data import requires an admin role.");
-  }
-  if (requested) {
-    if (!isSystem && campusAdmin?.campus_id !== requested) {
-      throw new Error("Forbidden: you can only import students for your own campus.");
-    }
-    return requested;
-  }
-  if (campusAdmin?.campus_id) return campusAdmin.campus_id;
-  const { data: prof } = await ctx.supabase
-    .from("profiles")
-    .select("campus_id")
-    .eq("id", ctx.userId)
-    .maybeSingle();
-  if (prof?.campus_id) return prof.campus_id as string;
-  throw new Error("No campus assigned to this admin account.");
-}
-
 function normalise(v: string | null | undefined) {
   return (v ?? "").trim().toLowerCase();
 }
 
-export const importStudentMasterData = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => inputSchema.parse(input))
-  .handler(async ({ data, context }) => {
-    const ctx = context as unknown as Ctx;
-    const campusId = await resolveAdminCampus(ctx, data.campusId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+export async function importStudentMasterData(input: { data: z.input<typeof inputSchema> }) {
+  const data = inputSchema.parse(input.data);
+  const user = erpRepo.getCurrentUser();
+  if (!user) throw new Error("Sign in required.");
+  const roles = erpRepo.getUserRoleAssignments(user.id);
+  const roleKeys = roles.map((r) => r.role);
+  const isSystem = roleKeys.some((r) => r === "system_admin" || r === "ceo");
+  const campusAdmin = roles.find((r) => r.role === "campus_admin");
+  if (!isSystem && !campusAdmin) {
+    throw new Error("Forbidden: master data import requires an admin role.");
+  }
+  if (!hasRolePermission(roleKeys, "manage_students_master")) {
+    throw new Error("Forbidden: missing manage_students_master permission.");
+  }
 
-    const { data: classRows } = await supabaseAdmin
-      .from("classes")
-      .select("id, grade, section")
-      .eq("campus_id", campusId);
+  let campusId = data.campusId ?? campusAdmin?.campus_id ?? null;
+  if (!campusId) {
+    const branches = erpRepo.getAccessibleBranches(user.id);
+    campusId = branches[0]?.id ?? null;
+  }
+  if (!campusId) throw new Error("No campus assigned to this admin account.");
+  if (!erpRepo.canAccessBranch(user.id, campusId)) {
+    throw new Error("Forbidden: you can only import students for your own campus.");
+  }
+
+  const outcomes: ImportOutcome[] = [];
+  let created = 0;
+  let updated = 0;
+  const now = new Date().toISOString();
+
+  erpRepo.updateDatabase((db) => {
     const classes = new Map<string, string>();
-    for (const c of classRows ?? []) {
-      classes.set(`${normalise(c.grade)}|${normalise(c.section)}`, c.id);
+    for (const c of db.tables.classes) {
+      if (c.campus_id === campusId) {
+        classes.set(`${normalise(c.grade)}|${normalise(c.section)}`, c.id);
+      }
     }
 
-    const classIds = [...classes.values()];
-    const { data: existing } = classIds.length
-      ? await supabaseAdmin
-          .from("students")
-          .select("id, full_name, admission_no, class_id, roll_no")
-          .in("class_id", classIds)
-      : { data: [] as any[] };
-    const roster = (existing ?? []) as {
-      id: string;
-      full_name: string;
-      admission_no: string | null;
-      class_id: string;
-    }[];
-
-    const outcomes: ImportOutcome[] = [];
-    let created = 0;
-    let updated = 0;
+    const classIds = new Set(classes.values());
+    const roster = db.tables.students.filter((s) => classIds.has(s.class_id));
 
     for (const row of data.rows) {
       const key = `${normalise(row.grade)}|${normalise(row.section)}`;
       let classId = classes.get(key);
       if (!classId) {
-        const { data: newClass, error: classErr } = await supabaseAdmin
-          .from("classes")
-          .insert({ campus_id: campusId, grade: row.grade.trim(), section: row.section.trim() })
-          .select("id")
-          .single();
-        if (classErr || !newClass) {
-          outcomes.push({
-            rowNumber: row.rowNumber,
-            name: row.full_name,
-            result: "error",
-            detail: classErr?.message ?? "Could not create class",
-          });
-          continue;
-        }
-        classId = newClass.id;
+        classId = makeUuid();
+        db.tables.classes.push({
+          id: classId,
+          campus_id: campusId,
+          grade: row.grade.trim(),
+          section: row.section.trim(),
+          subject: null,
+          class_teacher_id: null,
+          created_at: now,
+          updated_at: now,
+        });
         classes.set(key, classId);
+        classIds.add(classId);
       }
 
       const admission = (row.admission_no ?? "").trim();
@@ -154,7 +123,11 @@ export const importStudentMasterData = createServerFn({ method: "POST" })
         }
         if (nameMatches.length === 1) {
           match = nameMatches[0];
-          if (admission && match.admission_no && normalise(match.admission_no) !== normalise(admission)) {
+          if (
+            admission &&
+            match?.admission_no &&
+            normalise(match.admission_no) !== normalise(admission)
+          ) {
             outcomes.push({
               rowNumber: row.rowNumber,
               name: row.full_name,
@@ -166,8 +139,12 @@ export const importStudentMasterData = createServerFn({ method: "POST" })
         }
       }
 
-      // Only send fields the spreadsheet actually provided, so existing data is preserved.
-      const patch: Record<string, unknown> = { class_id: classId, full_name: row.full_name.trim() };
+      const patch: Record<string, any> = {
+        class_id: classId,
+        campus_id: campusId,
+        full_name: row.full_name.trim(),
+        updated_at: now,
+      };
       const optional: [string, unknown][] = [
         ["admission_no", admission || undefined],
         ["roll_no", row.roll_no ?? undefined],
@@ -188,45 +165,60 @@ export const importStudentMasterData = createServerFn({ method: "POST" })
       for (const [k, v] of optional) if (v !== undefined) patch[k] = v;
 
       if (match) {
-        const { error } = await supabaseAdmin.from("students").update(patch as never).eq("id", match.id);
-        if (error) {
-          outcomes.push({ rowNumber: row.rowNumber, name: row.full_name, result: "error", detail: error.message });
-          continue;
-        }
+        Object.assign(match, patch);
         updated += 1;
-        outcomes.push({ rowNumber: row.rowNumber, name: row.full_name, result: "updated", detail: "Profile updated" });
+        outcomes.push({
+          rowNumber: row.rowNumber,
+          name: row.full_name,
+          result: "updated",
+          detail: "Profile updated",
+        });
       } else {
-        const insert = {
-          ...patch,
+        const inserted = {
+          id: makeUuid(),
+          class_id: classId,
+          campus_id: campusId,
+          user_id: null,
+          full_name: row.full_name.trim(),
           admission_no: admission || `AUTO-${Date.now()}-${row.rowNumber}`,
           roll_no: row.roll_no ?? 0,
+          dob: row.dob ?? null,
+          gender: row.gender ?? null,
+          blood_group: row.blood_group ?? null,
+          house: row.house ?? null,
+          father_name: row.father_name ?? null,
+          father_phone: row.father_phone ?? null,
+          father_email: row.father_email ?? null,
+          father_occupation: row.father_occupation ?? null,
+          mother_name: row.mother_name ?? null,
+          mother_phone: row.mother_phone ?? null,
+          mother_email: row.mother_email ?? null,
+          mother_occupation: row.mother_occupation ?? null,
+          address: row.address ?? null,
+          photo_url: null,
+          is_portal_demo: false,
+          created_at: now,
+          updated_at: now,
         };
-        const { data: inserted, error } = await supabaseAdmin
-          .from("students")
-          .insert(insert as never)
-          .select("id, full_name, admission_no, class_id")
-          .single();
-        if (error || !inserted) {
-          outcomes.push({
-            rowNumber: row.rowNumber,
-            name: row.full_name,
-            result: "error",
-            detail: error?.message ?? "Insert failed",
-          });
-          continue;
-        }
-        roster.push(inserted as never);
+        db.tables.students.push(inserted);
+        roster.push(inserted);
         created += 1;
-        outcomes.push({ rowNumber: row.rowNumber, name: row.full_name, result: "created", detail: "Profile created" });
+        outcomes.push({
+          rowNumber: row.rowNumber,
+          name: row.full_name,
+          result: "created",
+          detail: "Profile created",
+        });
       }
     }
-
-    return {
-      processed: data.rows.length,
-      created,
-      updated,
-      review: outcomes.filter((o) => o.result === "review").length,
-      errors: outcomes.filter((o) => o.result === "error").length,
-      outcomes,
-    };
   });
+
+  return {
+    processed: data.rows.length,
+    created,
+    updated,
+    review: outcomes.filter((o) => o.result === "review").length,
+    errors: outcomes.filter((o) => o.result === "error").length,
+    outcomes,
+  };
+}

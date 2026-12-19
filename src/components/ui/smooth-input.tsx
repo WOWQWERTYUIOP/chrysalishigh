@@ -1,7 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "framer-motion";
 import { Eye, EyeOff, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +17,8 @@ type SmoothInputProps = React.ComponentPropsWithoutRef<"input"> & {
   rightSlot?: React.ReactNode;
 };
 
-const PASSWORD_CHAR = typeof navigator !== "undefined" && /firefox|fxios/i.test(navigator.userAgent) ? "●" : "•";
+const PASSWORD_CHAR =
+  typeof navigator !== "undefined" && /firefox|fxios/i.test(navigator.userAgent) ? "●" : "•";
 
 /**
  * Touch devices (phones/tablets) have highly optimized native carets that
@@ -60,7 +67,12 @@ function SmoothInputBase(
   const isControlled = value !== undefined;
   const inputValue = isControlled ? String(value ?? "") : internalValue;
   const useNativeCaret = useUseNativeCaret() || prefersReducedMotion;
-  const springX = useSpring(caretX, prefersReducedMotion ? { stiffness: 10000, damping: 100, mass: 0.1 } : { stiffness: 500, damping: 30, mass: 0.5 });
+  const springX = useSpring(
+    caretX,
+    prefersReducedMotion
+      ? { stiffness: 10000, damping: 100, mass: 0.1 }
+      : { stiffness: 500, damping: 30, mass: 0.5 },
+  );
 
   React.useImperativeHandle(forwardedRef, () => inputRef.current as HTMLInputElement);
 
@@ -86,7 +98,8 @@ function SmoothInputBase(
       return;
     }
     syncMeasure();
-    measure.textContent = input.type === "password" ? PASSWORD_CHAR.repeat(start) : input.value.slice(0, start);
+    measure.textContent =
+      input.type === "password" ? PASSWORD_CHAR.repeat(start) : input.value.slice(0, start);
     const styles = window.getComputedStyle(input);
     const paddingLeft = parseFloat(styles.paddingLeft) || 0;
     const paddingRight = parseFloat(styles.paddingRight) || 0;
@@ -94,9 +107,13 @@ function SmoothInputBase(
     const maxScroll = Math.max(0, input.scrollWidth - input.clientWidth);
     const visibleRight = input.scrollLeft + input.clientWidth - paddingRight;
     const visibleLeft = input.scrollLeft + paddingLeft;
-    if (absoluteWidth > visibleRight) input.scrollLeft = Math.min(absoluteWidth - input.clientWidth + paddingRight, maxScroll);
+    if (absoluteWidth > visibleRight)
+      input.scrollLeft = Math.min(absoluteWidth - input.clientWidth + paddingRight, maxScroll);
     if (absoluteWidth < visibleLeft) input.scrollLeft = Math.max(0, absoluteWidth - paddingLeft);
-    const x = Math.min(Math.max(absoluteWidth - input.scrollLeft, paddingLeft - 1), input.clientWidth - paddingRight);
+    const x = Math.min(
+      Math.max(absoluteWidth - input.scrollLeft, paddingLeft - 1),
+      input.clientWidth - paddingRight,
+    );
     caretX.set(x);
     caretOpacity.set(1);
   }, [caretOpacity, caretX, syncMeasure]);
@@ -131,7 +148,11 @@ function SmoothInputBase(
         wrapperClassName,
       )}
     >
-      {leftIcon && <span className="grid h-4 w-4 shrink-0 place-items-center text-[color:var(--ink-soft)]">{leftIcon}</span>}
+      {leftIcon && (
+        <span className="grid h-4 w-4 shrink-0 place-items-center text-[color:var(--ink-soft)]">
+          {leftIcon}
+        </span>
+      )}
       <div className="relative min-w-0 flex-1">
         <input
           ref={inputRef}
@@ -182,7 +203,11 @@ function SmoothInputBase(
             style={{ x: springX, opacity: caretOpacity }}
           />
         )}
-        <span ref={measureRef} aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 whitespace-pre" />
+        <span
+          ref={measureRef}
+          aria-hidden="true"
+          className="pointer-events-none invisible absolute left-0 top-0 whitespace-pre"
+        />
       </div>
       {rightSlot}
     </div>
@@ -192,12 +217,15 @@ function SmoothInputBase(
 export const SmoothInput = React.forwardRef<HTMLInputElement, SmoothInputProps>(SmoothInputBase);
 SmoothInput.displayName = "SmoothInput";
 
-export const SmoothNumberInput = React.forwardRef<HTMLInputElement, Omit<SmoothInputProps, "type">>((props, ref) => (
-  <SmoothInput ref={ref} type="number" inputMode="numeric" {...props} />
-));
+export const SmoothNumberInput = React.forwardRef<HTMLInputElement, Omit<SmoothInputProps, "type">>(
+  (props, ref) => <SmoothInput ref={ref} type="number" inputMode="numeric" {...props} />,
+);
 SmoothNumberInput.displayName = "SmoothNumberInput";
 
-export const SmoothPasswordInput = React.forwardRef<HTMLInputElement, Omit<SmoothInputProps, "type" | "rightSlot">>((props, ref) => {
+export const SmoothPasswordInput = React.forwardRef<
+  HTMLInputElement,
+  Omit<SmoothInputProps, "type" | "rightSlot">
+>((props, ref) => {
   const [visible, setVisible] = React.useState(false);
   return (
     <SmoothInput
@@ -210,7 +238,11 @@ export const SmoothPasswordInput = React.forwardRef<HTMLInputElement, Omit<Smoot
           onClick={() => setVisible((current) => !current)}
           className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[color:var(--ink-soft)] transition hover:bg-paper-2 hover:text-[color:var(--ink)]"
         >
-          <motion.span initial={false} animate={{ rotate: visible ? 0 : -8, scale: visible ? 1 : 0.96 }} transition={{ duration: 0.18 }}>
+          <motion.span
+            initial={false}
+            animate={{ rotate: visible ? 0 : -8, scale: visible ? 1 : 0.96 }}
+            transition={{ duration: 0.18 }}
+          >
             {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </motion.span>
         </button>
@@ -221,40 +253,66 @@ export const SmoothPasswordInput = React.forwardRef<HTMLInputElement, Omit<Smoot
 });
 SmoothPasswordInput.displayName = "SmoothPasswordInput";
 
-export const SmoothSearchInput = React.forwardRef<HTMLInputElement, Omit<SmoothInputProps, "type" | "leftIcon" | "rightSlot"> & { onClear?: () => void; shortcut?: string }>(
-  ({ value, onChange, onClear, shortcut, ...props }, ref) => {
-    const hasValue = String(value ?? "").length > 0;
-    return (
-      <SmoothInput
-        ref={ref}
-        type="search"
-        value={value}
-        onChange={onChange}
-        leftIcon={<Search className="h-4 w-4" />}
-        rightSlot={
-          <div className="flex shrink-0 items-center gap-2">
-            {shortcut && !hasValue && <kbd className="mono hidden rounded-md border border-line bg-paper-2 px-1.5 py-0.5 text-[10px] text-[color:var(--ink-soft)] sm:inline-flex">{shortcut}</kbd>}
-            {hasValue && (
-              <button
-                type="button"
-                aria-label="Clear search"
-                onClick={onClear}
-                className="grid h-6 w-6 place-items-center rounded-full text-[color:var(--ink-soft)] transition hover:bg-paper-2 hover:text-[color:var(--ink)]"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-        }
-        {...props}
-      />
-    );
-  },
-);
+export const SmoothSearchInput = React.forwardRef<
+  HTMLInputElement,
+  Omit<SmoothInputProps, "type" | "leftIcon" | "rightSlot"> & {
+    onClear?: () => void;
+    shortcut?: string;
+  }
+>(({ value, onChange, onClear, shortcut, ...props }, ref) => {
+  const hasValue = String(value ?? "").length > 0;
+  return (
+    <SmoothInput
+      ref={ref}
+      type="search"
+      value={value}
+      onChange={onChange}
+      leftIcon={<Search className="h-4 w-4" />}
+      rightSlot={
+        <div className="flex shrink-0 items-center gap-2">
+          {shortcut && !hasValue && (
+            <kbd className="mono hidden rounded-md border border-line bg-paper-2 px-1.5 py-0.5 text-[10px] text-[color:var(--ink-soft)] sm:inline-flex">
+              {shortcut}
+            </kbd>
+          )}
+          {hasValue && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={onClear}
+              className="grid h-6 w-6 place-items-center rounded-full text-[color:var(--ink-soft)] transition hover:bg-paper-2 hover:text-[color:var(--ink)]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      }
+      {...props}
+    />
+  );
+});
 SmoothSearchInput.displayName = "SmoothSearchInput";
 
-export const SmoothTextarea = React.forwardRef<HTMLTextAreaElement, React.ComponentPropsWithoutRef<"textarea"> & { wrapperClassName?: string; autoResize?: boolean }>(
-  ({ className, wrapperClassName, value, onChange, onFocus, onBlur, placeholder, autoResize = true, rows = 3, disabled, ...props }, ref) => {
+export const SmoothTextarea = React.forwardRef<
+  HTMLTextAreaElement,
+  React.ComponentPropsWithoutRef<"textarea"> & { wrapperClassName?: string; autoResize?: boolean }
+>(
+  (
+    {
+      className,
+      wrapperClassName,
+      value,
+      onChange,
+      onFocus,
+      onBlur,
+      placeholder,
+      autoResize = true,
+      rows = 3,
+      disabled,
+      ...props
+    },
+    ref,
+  ) => {
     const innerRef = React.useRef<HTMLTextAreaElement | null>(null);
     const [focused, setFocused] = React.useState(false);
     React.useImperativeHandle(ref, () => innerRef.current as HTMLTextAreaElement);
@@ -292,7 +350,10 @@ export const SmoothTextarea = React.forwardRef<HTMLTextAreaElement, React.Compon
             onChange?.(event);
             requestAnimationFrame(resize);
           }}
-          className={cn("relative z-10 block w-full resize-none bg-transparent text-[color:var(--ink)] outline-none placeholder:text-transparent disabled:cursor-not-allowed", className)}
+          className={cn(
+            "relative z-10 block w-full resize-none bg-transparent text-[color:var(--ink)] outline-none placeholder:text-transparent disabled:cursor-not-allowed",
+            className,
+          )}
           {...props}
         />
         <AnimatePresence initial={false}>

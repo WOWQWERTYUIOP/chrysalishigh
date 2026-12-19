@@ -5,13 +5,22 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { toast } from "sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ThemeProvider } from "@/lib/theme";
 import { Toaster } from "@/components/ui/sonner";
+import {
+  consumePendingPersistenceEvents,
+  erpRepo,
+  getLastPersistenceError,
+  subscribePersistenceEvents,
+  type PersistenceEvent,
+} from "@/lib/storage/repository";
 
 function NotFoundComponent() {
   return (
@@ -35,17 +44,22 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
+  const persistenceError = getLastPersistenceError();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
   return (
     <div className="flex min-h-dvh items-center justify-center bg-canvas px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold">Something went wrong</h1>
+        <h1 className="text-xl font-semibold">
+          {persistenceError ? "Browser storage error" : "Something went wrong"}
+        </h1>
         <p className="mt-2 text-sm text-[color:var(--ink-soft)]">
-          You can try refreshing or head back home.
+          {persistenceError
+            ? persistenceError.message
+            : "You can try refreshing or head back home."}
         </p>
         <div className="mt-6 flex justify-center gap-2">
           <button
@@ -94,16 +108,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Chrysalis High's student & parent portal. Preparing children for the exam called LIFE.",
       },
-      {
-        property: "og:image",
-        content:
-          "https://storage.googleapis.com/gpt-engineer-file-uploads/iuWtJLacz8Mt27axLd2UNsj1im02/social-images/social-1783224728551-images_(1).webp",
-      },
-      {
-        name: "twitter:image",
-        content:
-          "https://storage.googleapis.com/gpt-engineer-file-uploads/iuWtJLacz8Mt27axLd2UNsj1im02/social-images/social-1783224728551-images_(1).webp",
-      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -145,27 +149,37 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function notifyPersistenceToast(ev: PersistenceEvent) {
+  if (ev.type === "corruption_recovered") {
+    toast.warning(ev.title, {
+      description: ev.message,
+      duration: 8000,
+    });
+    return;
+  }
+  toast.error(ev.title, {
+    description: ev.message,
+    duration: ev.recoveryResetFailed ? 12000 : 7000,
+  });
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
     if (typeof window === "undefined") return;
-    let mounted = true;
-    import("@/integrations/supabase/client").then(({ supabase }) => {
-      if (!mounted) return;
-      const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-        if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-        router.invalidate();
-        if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
-      });
-      // Store for cleanup
-      (window as unknown as { __authSub?: { unsubscribe: () => void } }).__authSub =
-        sub.subscription;
+    for (const ev of consumePendingPersistenceEvents()) {
+      notifyPersistenceToast(ev);
+    }
+    const unsubPersistence = subscribePersistenceEvents(notifyPersistenceToast);
+    const unsubAuth = erpRepo.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      void router.invalidate();
+      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
     });
     return () => {
-      mounted = false;
-      const w = window as unknown as { __authSub?: { unsubscribe: () => void } };
-      w.__authSub?.unsubscribe();
+      unsubPersistence();
+      unsubAuth();
     };
   }, [router, queryClient]);
   return (

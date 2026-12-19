@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ScholisaFooter } from "@/components/portal/scholisa-footer";
 
 /** Landing footer with the school motto and credits. */
 export function LandingFooter() {
@@ -8,7 +9,7 @@ export function LandingFooter() {
         &ldquo;Preparing children for the exam called LIFE.&rdquo;
       </p>
       <p className="mt-2 text-sm text-[color:var(--ink-soft)]">
-        Made by Om and Eshaan from XC (CHV) (2026–27)
+        Made by Om Shantkumar and Eshaan Gunjur from XC (CHV) (2026–27)
       </p>
       <nav
         aria-label="Footer"
@@ -22,10 +23,23 @@ export function LandingFooter() {
           Staff login
         </Link>
         <span aria-hidden>•</span>
+        <Link to="/hr" className="hover:text-[color:var(--ink)]">
+          HR Portal
+        </Link>
+        <span aria-hidden>•</span>
+        <Link to="/ceo" className="hover:text-[color:var(--ink)]">
+          CEO Portal
+        </Link>
+        <span aria-hidden>•</span>
+        <Link to="/security" className="hover:text-[color:var(--ink)]">
+          Security Gate
+        </Link>
+        <span aria-hidden>•</span>
         <Link to="/auth" className="hover:text-[color:var(--ink)]">
           Account sign in
         </Link>
       </nav>
+      <ScholisaFooter className="mt-6" />
     </footer>
   );
 }

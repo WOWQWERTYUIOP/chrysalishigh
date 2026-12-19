@@ -1,20 +1,19 @@
 import { useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { ChevronDown, Moon, Sun } from "lucide-react";
-import { useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
+import { ArrowLeft, ChevronDown, Moon, Sun } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ChrysalisLogo } from "@/components/portal/logo";
+import { ScholisaFooter } from "@/components/portal/scholisa-footer";
 import { SoftAurora } from "@/components/portal/aurora";
 import { CampusSelector, type CampusOption } from "@/components/auth/campus-selector";
 import { SmoothInput, SmoothPasswordInput } from "@/components/ui/smooth-input";
-import { createDevelopmentAccount } from "@/lib/dev-auth.functions";
-import { seedDemoAccounts } from "@/lib/demo-seed.functions";
+import { createDevelopmentAccount, seedDemoAccounts } from "@/lib/dev-auth.functions";
 
 import { useTheme } from "@/lib/theme";
 import { usePerfMode } from "@/hooks/use-perf-mode";
 import { useHydrated } from "@/hooks/use-hydrated";
-import { supabase } from "@/integrations/supabase/client";
+import { erpRepo } from "@/lib/storage/repository";
 
 export function LoginShell({
   eyebrow,
@@ -34,8 +33,18 @@ export function LoginShell({
   const hydrated = useHydrated();
   const motionDisabled = disableAnimations || !hydrated;
   return (
-    <div className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-canvas px-4 py-12">
+    <div className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-canvas px-4 pt-20 pb-12 sm:py-14">
       <SoftAurora />
+      <div className="absolute left-4 top-4 z-20">
+        <Link
+          to="/"
+          aria-label="Back to Home"
+          className="glass inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-[color:var(--ink-soft)] transition hover:text-[color:var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--signal)]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+          <span>Back to Home</span>
+        </Link>
+      </div>
       <button
         type="button"
         onClick={toggle}
@@ -73,6 +82,7 @@ export function LoginShell({
         </div>
 
         {footer && <div className="mt-4">{footer}</div>}
+        <ScholisaFooter className="mt-5" />
       </motion.div>
     </div>
   );
@@ -88,7 +98,6 @@ export function DevelopmentAccountPanel({
   campuses: CampusOption[];
 }) {
   const navigate = useNavigate();
-  const createAccount = useServerFn(createDevelopmentAccount);
   const [open, setOpen] = useState(false);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -136,7 +145,7 @@ export function DevelopmentAccountPanel({
     if (validationError) return;
     setSubmitting(true);
     try {
-      await createAccount({
+      await createDevelopmentAccount({
         data: {
           fullName,
           email,
@@ -148,8 +157,7 @@ export function DevelopmentAccountPanel({
           studentId: isStudent ? studentId : undefined,
         },
       });
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-      if (signInError) throw signInError;
+      await erpRepo.signInWithPassword(email, password);
       toast.success("Demo account created and signed in.");
       navigate({
         to:
@@ -319,19 +327,26 @@ export type DemoAccount = {
   email: string;
   password: string;
   /** Where a one-click sign-in should land. */
-  redirectTo?: "/dashboard" | "/teacher-portal" | "/staff-portal";
+  redirectTo?:
+    | "/dashboard"
+    | "/parent-portal"
+    | "/teacher-portal"
+    | "/staff-portal"
+    | "/hr-portal"
+    | "/ceo-portal"
+    | "/security-portal";
 };
 
 export function DemoAccountsPanel({ accounts }: { accounts: DemoAccount[] }) {
   const navigate = useNavigate();
-  const seed = useServerFn(seedDemoAccounts);
   const [busy, setBusy] = useState<string | null>(null);
 
   async function provision() {
     setBusy("provision");
     try {
-      const res = await seed({});
-      toast.success(`${res.results.length} demo accounts ready.`);
+      erpRepo.resetDemoDatabase();
+      const res = await seedDemoAccounts({});
+      toast.success(`${res.results.length} local demo accounts ready.`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err));
     } finally {
@@ -342,11 +357,7 @@ export function DemoAccountsPanel({ accounts }: { accounts: DemoAccount[] }) {
   async function signIn(account: DemoAccount) {
     setBusy(account.email);
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: account.email,
-        password: account.password,
-      });
-      if (error) throw error;
+      await erpRepo.signInWithPassword(account.email, account.password);
       navigate({ to: account.redirectTo ?? "/dashboard" });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err));
@@ -358,10 +369,14 @@ export function DemoAccountsPanel({ accounts }: { accounts: DemoAccount[] }) {
   return (
     <details className="group rounded-[14px] border border-dashed border-line bg-paper/60 p-4 text-sm">
       <summary className="flex cursor-pointer items-center justify-between font-medium text-[color:var(--ink-soft)]">
-        <span>Development demo accounts</span>
-        <span className="mono text-[10px] uppercase tracking-wider">Dev only</span>
+        <span>Local preview demo accounts</span>
+        <span className="mono text-[10px] uppercase tracking-wider">Browser localStorage</span>
       </summary>
       <div className="mt-3 space-y-2">
+        <p className="text-[11px] leading-relaxed text-[color:var(--ink-soft)]">
+          Development preview only. Credentials are hashed locally in browser storage (not
+          production auth).
+        </p>
         {accounts.map((a) => (
           <div key={a.email} className="rounded-[10px] border border-line bg-paper p-3 text-xs">
             <div className="flex items-start justify-between gap-3">
@@ -370,7 +385,9 @@ export function DemoAccountsPanel({ accounts }: { accounts: DemoAccount[] }) {
                   {a.label}
                 </div>
                 <div className="mono mt-1 truncate">{a.email}</div>
-                <div className="mono text-[color:var(--ink-soft)]">{a.password}</div>
+                <div className="mono text-[11px] text-[color:var(--ink-soft)]">
+                  Password: •••••••• (dev preview)
+                </div>
               </div>
               <button
                 type="button"
@@ -389,10 +406,9 @@ export function DemoAccountsPanel({ accounts }: { accounts: DemoAccount[] }) {
           onClick={provision}
           className="w-full rounded-[10px] border border-dashed border-line px-3 py-2 text-[11px] text-[color:var(--ink-soft)] transition hover:text-[color:var(--ink)] disabled:opacity-50"
         >
-          {busy === "provision" ? "Provisioning…" : "Provision / reset these demo accounts"}
+          {busy === "provision" ? "Resetting…" : "Reset local demo accounts & sample data"}
         </button>
       </div>
     </details>
   );
 }
-

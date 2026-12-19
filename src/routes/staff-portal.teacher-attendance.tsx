@@ -26,10 +26,14 @@ export const Route = createFileRoute("/staff-portal/teacher-attendance")({
       { title: "Teacher Attendance — Chrysalis Staff Portal" },
       {
         name: "description",
-        content: "Live punch status, presence counts and monthly attendance reports for every teacher on campus.",
+        content:
+          "Live punch status, presence counts and monthly attendance reports for every teacher on campus.",
       },
       { property: "og:title", content: "Teacher Attendance — Chrysalis Staff Portal" },
-      { property: "og:description", content: "Monitor teacher punch-in status, leave and monthly attendance." },
+      {
+        property: "og:description",
+        content: "Monitor teacher punch-in status, leave and monthly attendance.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -37,7 +41,15 @@ export const Route = createFileRoute("/staff-portal/teacher-attendance")({
   component: TeacherAttendanceDashboard,
 });
 
-const STATUSES = ["all", "present", "late", "half_day", "early_departure", "absent", "leave"] as const;
+const STATUSES = [
+  "all",
+  "present",
+  "late",
+  "half_day",
+  "early_departure",
+  "absent",
+  "leave",
+] as const;
 
 function monthBounds(month: string) {
   const [y, m] = month.split("-").map(Number);
@@ -99,7 +111,10 @@ function TeacherAttendanceDashboard() {
 
   /** Monthly per-teacher summary: present days and average working hours. */
   const monthly = useMemo(() => {
-    const map = new Map<string, { present: number; late: number; absent: number; hours: number; days: number }>();
+    const map = new Map<
+      string,
+      { present: number; late: number; absent: number; hours: number; days: number }
+    >();
     for (const r of attQ.data ?? []) {
       const e = map.get(r.staff_id) ?? { present: 0, late: 0, absent: 0, hours: 0, days: 0 };
       if (r.status === "absent" || r.status === "leave") e.absent += 1;
@@ -116,7 +131,16 @@ function TeacherAttendanceDashboard() {
   }, [attQ.data, teachers]);
 
   function exportCsv() {
-    const header = ["Employee No", "Teacher", "Subject", "Days recorded", "Present", "Late", "Absent/Leave", "Avg hours"];
+    const header = [
+      "Employee No",
+      "Teacher",
+      "Subject",
+      "Days recorded",
+      "Present",
+      "Late",
+      "Absent/Leave",
+      "Avg hours",
+    ];
     const lines = monthly.map((m) => [
       m.staff.employee_no ?? "",
       m.staff.full_name,
@@ -196,9 +220,16 @@ function TeacherAttendanceDashboard() {
           {loading ? (
             <LoadingRows rows={6} />
           ) : attQ.isError ? (
-            <ErrorState message={(attQ.error as Error)?.message} onRetry={() => void attQ.refetch()} />
+            <ErrorState
+              message={(attQ.error as Error)?.message}
+              onRetry={() => void attQ.refetch()}
+            />
           ) : filtered.length === 0 ? (
-            <EmptyState icon={Users} title="No teachers match" description="Adjust the filters to see more rows." />
+            <EmptyState
+              icon={Users}
+              title="No teachers match"
+              description="Adjust the filters to see more rows."
+            />
           ) : (
             <TableWrap>
               <thead>
@@ -238,11 +269,18 @@ function TeacherAttendanceDashboard() {
       </div>
 
       <div className="mt-5">
-        <SectionCard title={`Monthly report — ${month}`} description="Days recorded, presence split and average working hours.">
+        <SectionCard
+          title={`Monthly report — ${month}`}
+          description="Days recorded, presence split and average working hours."
+        >
           {loading ? (
             <LoadingRows rows={6} />
           ) : monthly.length === 0 ? (
-            <EmptyState icon={Users} title="No teachers yet" description="Add staff members to see attendance." />
+            <EmptyState
+              icon={Users}
+              title="No teachers yet"
+              description="Add staff members to see attendance."
+            />
           ) : (
             <TableWrap>
               <thead>

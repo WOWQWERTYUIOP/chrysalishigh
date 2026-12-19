@@ -1,22 +1,27 @@
 import { useRef, useState } from "react";
 import { Paperclip } from "lucide-react";
 import { toast } from "sonner";
-import { uploadAttachment, type Attachment } from "@/lib/school-api";
-import { AttachmentList, GhostButton } from "./ui-kit";
+import { HOMEWORK_FILE_ACCEPT, fileVault } from "@/lib/storage/file-vault";
+import type { StoredAttachmentMeta } from "@/lib/storage/types";
+import { HomeworkAttachmentList } from "./homework-attachments";
+import { GhostButton } from "./ui-kit";
+
+export type ExtendedAttachment = StoredAttachmentMeta;
 
 /**
- * Attachment picker used by Homework and Notices. Uploads immediately so the
- * parent form only ever holds resolved { name, url } pairs.
+ * Multi-file attachment picker backed by IndexedDB (`fileVault`).
+ * Supports PDF, Word, Excel, CSV, PowerPoint, OpenDocument, Images, TXT, MD, and RTF
+ * up to 25 MB/file without bloating browser localStorage.
  */
 export function FilePicker({
   value,
   onChange,
-  folder,
-  accept = ".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.webp",
+  folder = "homework",
+  accept = HOMEWORK_FILE_ACCEPT,
   label = "Attach files",
 }: {
-  value: Attachment[];
-  onChange: (next: Attachment[]) => void;
+  value: ExtendedAttachment[];
+  onChange: (next: ExtendedAttachment[]) => void;
   folder?: string;
   accept?: string;
   label?: string;
@@ -28,20 +33,19 @@ export function FilePicker({
     if (!files?.length) return;
     setBusy(true);
     try {
-      const uploaded: Attachment[] = [];
+      const uploaded: ExtendedAttachment[] = [];
       for (const file of Array.from(files)) {
-        if (file.size > 15 * 1024 * 1024) {
-          toast.error(`${file.name} is larger than 15 MB`);
-          continue;
+        try {
+          const saved = await fileVault.saveFile(file, folder);
+          uploaded.push(saved);
+        } catch (fileErr) {
+          toast.error(fileErr instanceof Error ? fileErr.message : `Could not attach ${file.name}`);
         }
-        uploaded.push(await uploadAttachment(file, folder));
       }
       if (uploaded.length) {
         onChange([...value, ...uploaded]);
         toast.success(`${uploaded.length} file${uploaded.length > 1 ? "s" : ""} attached`);
       }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -58,11 +62,19 @@ export function FilePicker({
         className="sr-only"
         onChange={(e) => void handleFiles(e.target.files)}
       />
-      <GhostButton type="button" disabled={busy} onClick={() => inputRef.current?.click()}>
-        <Paperclip className="h-4 w-4" />
-        {busy ? "Uploading…" : label}
-      </GhostButton>
-      <AttachmentList items={value} onRemove={(i) => onChange(value.filter((_, idx) => idx !== i))} />
+      <div className="flex flex-wrap items-center gap-3">
+        <GhostButton type="button" disabled={busy} onClick={() => inputRef.current?.click()}>
+          <Paperclip className="h-4 w-4" />
+          {busy ? "Attaching…" : label}
+        </GhostButton>
+        <span className="text-[11px] text-[color:var(--ink-soft)]">
+          PDF, DOC/DOCX, XLS/XLSX, CSV, PPT/PPTX, ODT/ODS/ODP, Images, TXT, MD, RTF · Max 25 MB/file
+        </span>
+      </div>
+      <HomeworkAttachmentList
+        items={value}
+        onRemove={(i) => onChange(value.filter((_, idx) => idx !== i))}
+      />
     </div>
   );
 }

@@ -1,8 +1,16 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { BookOpen, Download, FileText, Megaphone, NotebookPen, Printer } from "lucide-react";
+import {
+  BookOpen,
+  ClipboardList,
+  Download,
+  FileText,
+  Megaphone,
+  NotebookPen,
+  Printer,
+} from "lucide-react";
 import { Page, PageHeader } from "@/components/portal/page";
 import {
   AttachmentList,
@@ -14,6 +22,7 @@ import {
   StatCard,
   StatusPill,
 } from "@/components/portal/ui-kit";
+import { useAuth } from "@/hooks/use-auth";
 import {
   ACADEMIC_YEAR,
   getMyIdentity,
@@ -26,7 +35,9 @@ import {
   listReportCards,
   noticesForStudent,
   qk,
+  subscribeHomeworkUpdates,
 } from "@/lib/school-api";
+import { listClasswork, listDiaryEntries, stQk } from "@/lib/staff-teacher-api";
 
 export const Route = createFileRoute("/_portal/diary")({
   head: () => ({
@@ -35,12 +46,12 @@ export const Route = createFileRoute("/_portal/diary")({
       {
         name: "description",
         content:
-          "Your school diary: report cards, assigned homework, notices from teachers and admin, and published PUPA progress notes.",
+          "Your school diary: classwork, report cards, assigned homework, diary notes, notices from teachers and admin, and published PUPA progress notes.",
       },
       { property: "og:title", content: "Diary — Chrysalis Connect" },
       {
         property: "og:description",
-        content: "Report cards, homework, notices and PUPA progress notes in one place.",
+        content: "Classwork, report cards, homework, notices and PUPA progress notes in one place.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -51,7 +62,9 @@ export const Route = createFileRoute("/_portal/diary")({
 
 const TABS = [
   { key: "report-cards", label: "Report cards", icon: FileText },
+  { key: "classwork", label: "Classwork", icon: ClipboardList },
   { key: "homework", label: "Homework", icon: BookOpen },
+  { key: "teacher-notes", label: "Teacher notes", icon: NotebookPen },
   { key: "notices", label: "Notices", icon: Megaphone },
   { key: "pupa", label: "PUPA summary", icon: NotebookPen },
 ] as const;
@@ -68,14 +81,29 @@ const PUPA_FIELDS = [
 
 function fmtDate(value?: string | null) {
   if (!value) return "—";
-  return new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  return new Date(value).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 function DiaryPage() {
+  const { user, roles } = useAuth();
+  const qc = useQueryClient();
   const [tab, setTab] = useState<TabKey>("report-cards");
 
   const meQ = useQuery({ queryKey: qk.mine, queryFn: getMyIdentity, staleTime: 300_000 });
   const student = meQ.data?.student ?? null;
+
+  useEffect(() => {
+    return subscribeHomeworkUpdates(() => {
+      void qc.invalidateQueries({ queryKey: qk.homework });
+      void qc.invalidateQueries({ queryKey: ["school", "homework-targets"] });
+      void qc.invalidateQueries({ queryKey: qk.homeworkStatus(student?.id) });
+      void qc.invalidateQueries({ queryKey: ["st"] });
+    });
+  }, [qc, student?.id]);
 
   const cardsQ = useQuery({
     queryKey: qk.reportCards(student?.id),
@@ -102,7 +130,26 @@ function DiaryPage() {
     queryFn: () => listHomeworkTargets((hwQ.data ?? []).map((h) => h.id)),
     enabled: !!student && !!hwQ.data?.length,
   });
-  const noticesQ = useQuery({ queryKey: qk.notices, queryFn: listNotices });
+  const noticesQ = useQuery({ queryKey: qk.notices, queryFn: () => listNotices() });
+  const effectiveRoles = roles.length ? roles : (["student"] as const);
+  const diaryNotesQ = useQuery({
+    queryKey: stQk.diary(student?.class_id),
+    enabled: !!student,
+    queryFn: () =>
+      listDiaryEntries(student!.class_id, {
+        userId: user?.id,
+        roles: [...effectiveRoles],
+      }),
+  });
+  const classworkQ = useQuery({
+    queryKey: stQk.classwork(student?.class_id),
+    enabled: !!student,
+    queryFn: () =>
+      listClasswork(student!.class_id, {
+        userId: user?.id,
+        roles: [...effectiveRoles],
+      }),
+  });
 
   const cards = cardsQ.data ?? [];
   /** Drafts stay with the teacher; families only ever see finalised PUPA reports. */
@@ -113,9 +160,24 @@ function DiaryPage() {
     const targets = targetsQ.data ?? [];
     if (!student) return [];
     return items.filter(
-      (h) => h.assign_all || targets.some((t) => t.homework_id === h.id && t.student_id === student.id),
+      (h) =>
+        h.status !== "draft" &&
+        (h.assign_all ||
+          targets.some((t) => t.homework_id === h.id && t.student_id === student.id)),
     );
   }, [hwQ.data, targetsQ.data, student]);
+
+  const teacherNotes = useMemo(() => {
+    if (!student) return [];
+    return (diaryNotesQ.data ?? []).filter(
+      (d) => d.status !== "draft" && (d.student_id === null || d.student_id === student.id),
+    );
+  }, [diaryNotesQ.data, student]);
+
+  const classworkList = useMemo(
+    () => (classworkQ.data ?? []).filter((c) => c.status !== "draft"),
+    [classworkQ.data],
+  );
 
   const statusFor = (id: string) =>
     (statusQ.data ?? []).find((s) => s.homework_id === id)?.status ?? "pending";
@@ -131,14 +193,15 @@ function DiaryPage() {
     <Page>
       <PageHeader
         title="Diary"
-        subtitle={`Report cards, homework, notices and progress notes for ${ACADEMIC_YEAR}.`}
+        subtitle={`Classwork, report cards, homework, notices and progress notes for ${ACADEMIC_YEAR}.`}
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <StatCard label="Report cards" value={cards.length} />
+        <StatCard label="Classwork" value={classworkList.length} />
         <StatCard label="Homework" value={homework.length} />
         <StatCard label="Notices" value={notices.length} />
-        <StatCard label="Progress notes" value={pupa.length} />
+        <StatCard label="Diary notes" value={teacherNotes.length} />
       </div>
 
       <div className="mb-6 flex flex-wrap gap-2 print:hidden">
@@ -177,12 +240,57 @@ function DiaryPage() {
             />
           )}
 
+          {tab === "classwork" && (
+            <>
+              {classworkQ.isLoading ? (
+                <LoadingRows rows={3} height={100} />
+              ) : classworkList.length === 0 ? (
+                <EmptyState
+                  icon={ClipboardList}
+                  title="No classwork posted yet"
+                  description="Topics covered in class and lesson summaries will show up here."
+                />
+              ) : (
+                <div className="grid gap-4 lg:grid-cols-2">
+                  {classworkList.map((cw) => (
+                    <SectionCard
+                      key={cw.id}
+                      title={`${cw.subject} · ${cw.topic}`}
+                      description={`${fmtDate(cw.date)} · ${cw.teacher_name}`}
+                      actions={<StatusPill status="published">Classwork</StatusPill>}
+                    >
+                      {cw.description && (
+                        <p className="text-sm leading-relaxed text-[color:var(--ink-soft)]">
+                          {cw.description}
+                        </p>
+                      )}
+                      {cw.instructions && (
+                        <div className="mt-2 rounded-[10px] border border-line bg-paper-2 p-2.5 text-xs">
+                          <span className="font-semibold">Instructions: </span>
+                          {cw.instructions}
+                        </div>
+                      )}
+                      {(cw.attachments ?? []).length > 0 && (
+                        <div className="mt-2">
+                          <AttachmentList items={cw.attachments} />
+                        </div>
+                      )}
+                    </SectionCard>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
           {tab === "homework" && (
             <>
               {hwQ.isLoading ? (
                 <LoadingRows rows={3} height={100} />
               ) : hwQ.isError ? (
-                <ErrorState message={(hwQ.error as Error)?.message} onRetry={() => void hwQ.refetch()} />
+                <ErrorState
+                  message={(hwQ.error as Error)?.message}
+                  onRetry={() => void hwQ.refetch()}
+                />
               ) : homework.length === 0 ? (
                 <EmptyState
                   icon={BookOpen}
@@ -201,7 +309,9 @@ function DiaryPage() {
                       actions={<StatusPill status={statusFor(h.id)}>{statusFor(h.id)}</StatusPill>}
                     >
                       {h.description ? (
-                        <p className="text-sm leading-relaxed text-[color:var(--ink-soft)]">{h.description}</p>
+                        <p className="text-sm leading-relaxed text-[color:var(--ink-soft)]">
+                          {h.description}
+                        </p>
                       ) : null}
                       <AttachmentList items={h.attachments ?? []} />
                     </SectionCard>
@@ -241,6 +351,62 @@ function DiaryPage() {
                         </p>
                       ) : null}
                       <AttachmentList items={n.attachments ?? []} />
+                    </SectionCard>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
+          {tab === "teacher-notes" && (
+            <>
+              {diaryNotesQ.isLoading ? (
+                <LoadingRows rows={3} height={100} />
+              ) : teacherNotes.length === 0 ? (
+                <EmptyState
+                  icon={NotebookPen}
+                  title="No diary notes yet"
+                  description="Daily notes, homework summaries, and teacher reminders appear here."
+                />
+              ) : (
+                <div className="grid gap-4 lg:grid-cols-2">
+                  {teacherNotes.map((d) => (
+                    <SectionCard
+                      key={d.id}
+                      title={d.title}
+                      description={`${d.entry_type}${d.subject ? ` · ${d.subject}` : ""} · ${fmtDate(d.date)} · ${d.teacher_name}`}
+                      actions={
+                        <StatusPill status={d.student_id ? "submitted" : "pending"}>
+                          {d.student_id ? "Personal" : "Class Note"}
+                        </StatusPill>
+                      }
+                    >
+                      {d.notes && (
+                        <p className="text-sm leading-relaxed text-[color:var(--ink-soft)]">
+                          {d.notes}
+                        </p>
+                      )}
+                      {d.homework_summary && (
+                        <div className="mt-2 rounded-[10px] border border-line bg-paper-2 p-2.5 text-xs">
+                          <span className="font-semibold">Homework: </span>
+                          {d.homework_summary}
+                        </div>
+                      )}
+                      {d.reminder && (
+                        <div className="mt-2 text-xs font-medium text-[color:var(--amber)]">
+                          Reminder: {d.reminder}
+                        </div>
+                      )}
+                      {d.teacher_comment && (
+                        <div className="mt-2 text-xs text-[color:var(--ink-soft)]">
+                          Teacher comment: {d.teacher_comment}
+                        </div>
+                      )}
+                      {(d.attachments ?? []).length > 0 && (
+                        <div className="mt-2">
+                          <AttachmentList items={d.attachments!} />
+                        </div>
+                      )}
                     </SectionCard>
                   ))}
                 </div>
@@ -318,7 +484,9 @@ function ReportCardsTab({
           <SectionCard
             key={c.id}
             title={c.term}
-            description={c.published_on ? `Published ${fmtDate(c.published_on)}` : "Awaiting publication"}
+            description={
+              c.published_on ? `Published ${fmtDate(c.published_on)}` : "Awaiting publication"
+            }
             actions={<StatusPill status={c.file_url ? "submitted" : "pending"}>{grade}</StatusPill>}
           >
             <div className="text-3xl font-semibold tracking-tight">
@@ -337,7 +505,7 @@ function ReportCardsTab({
                       <Download className="h-4 w-4" /> Download
                     </GhostButton>
                   </a>
-                  <GhostButton onClick={() => window.open(c.file_url!, "_blank")?.print()}>
+                  <GhostButton onClick={() => window.print()}>
                     <Printer className="h-4 w-4" /> Print
                   </GhostButton>
                 </>

@@ -1,111 +1,137 @@
-import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { computeReconciledClassAttendance } from "@/lib/attendance-reconciliation";
+import { getSchoolTimezone, getTodayInTimeZone, shiftIsoDay } from "@/lib/date-timezone";
+import { hasRolePermission } from "@/lib/permissions";
+import { erpRepo } from "@/lib/storage/repository";
+import { makeUuid } from "@/lib/storage/seed";
+import type { PermissionKey } from "@/lib/storage/types";
 
-type Ctx = { supabase: any; userId: string };
-
-async function assertCampusAdmin(ctx: Ctx, campusId: string) {
-  const { data: isSystem } = await ctx.supabase.rpc("has_role", {
-    _user_id: ctx.userId,
-    _role: "system_admin",
-  });
-  if (isSystem) return;
-  const { data: isAdmin } = await ctx.supabase.rpc("has_campus_role", {
-    _user_id: ctx.userId,
-    _role: "campus_admin",
-    _campus_id: campusId,
-  });
-  if (!isAdmin) throw new Error("Forbidden: not a campus admin for this campus.");
-}
-
-async function loadAdminClient() {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin;
-}
-
-async function resolveActingCampus(ctx: Ctx, requested: string | null | undefined) {
+function resolveActingCampus(
+  requested?: string | null,
+  requiredPermission?: PermissionKey | PermissionKey[],
+): string {
+  const user = erpRepo.getCurrentUser();
+  if (!user) throw new Error("Sign in required.");
+  const roles = erpRepo.getUserRoleAssignments(user.id);
+  const roleKeys = roles.map((r) => r.role);
+  const isSystem = roleKeys.some((r) => r === "system_admin" || r === "ceo");
+  const campusAdmin = roles.find((r) => r.role === "campus_admin");
+  if (!isSystem && !campusAdmin) {
+    throw new Error("Forbidden: campus admin access required.");
+  }
+  if (requiredPermission) {
+    const ok = Array.isArray(requiredPermission)
+      ? requiredPermission.some((perm) => hasRolePermission(roleKeys, perm))
+      : hasRolePermission(roleKeys, requiredPermission);
+    if (!ok) {
+      throw new Error("Forbidden: missing required campus permission.");
+    }
+  }
   if (requested) {
-    await assertCampusAdmin(ctx, requested);
+    if (!erpRepo.canAccessBranch(user.id, requested)) {
+      throw new Error("Forbidden: not authorized for this branch.");
+    }
     return requested;
   }
-  const { data } = await ctx.supabase
-    .from("user_roles")
-    .select("campus_id, role")
-    .eq("user_id", ctx.userId);
-  const admin = (data ?? []).find((r: any) => r.role === "campus_admin" && r.campus_id);
-  if (!admin) throw new Error("No campus assigned. Ask a system admin to grant access.");
-  return admin.campus_id as string;
+  if (campusAdmin?.campus_id) return campusAdmin.campus_id;
+  const branches = erpRepo.getAccessibleBranches(user.id);
+  if (branches[0]?.id) return branches[0].id;
+  throw new Error("No campus assigned. Ask a system admin to grant access.");
 }
 
 /* ---------------- Stats ---------------- */
-export const getCampusStats = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: { campusId?: string | null }) => input ?? {})
-  .handler(async ({ data, context }) => {
-    const campusId = await resolveActingCampus(context as Ctx, data.campusId ?? null);
-    const admin = await loadAdminClient();
-    const [students, teachers, classes, notices, homework] = await Promise.all([
-      admin
-        .from("user_roles")
-        .select("id", { count: "exact", head: true })
-        .eq("role", "student")
-        .eq("campus_id", campusId),
-      admin
-        .from("user_roles")
-        .select("id", { count: "exact", head: true })
-        .eq("role", "teacher")
-        .eq("campus_id", campusId),
-      admin.from("classes").select("id", { count: "exact", head: true }).eq("campus_id", campusId),
-      admin.from("notices").select("id", { count: "exact", head: true }).eq("campus_id", campusId),
-      admin
-        .from("homework")
-        .select("id, title, created_at, class_id, classes!inner(campus_id)")
-        .eq("classes.campus_id", campusId)
-        .order("created_at", { ascending: false })
-        .limit(5),
-    ]);
-    return {
-      campusId,
-      counts: {
-        students: students.count ?? 0,
-        teachers: teachers.count ?? 0,
-        classes: classes.count ?? 0,
-        notices: notices.count ?? 0,
-      },
-      recentHomework: homework.data ?? [],
-    };
-  });
+export async function getCampusStats(input: { data?: { campusId?: string | null } } = {}) {
+  const campusId = resolveActingCampus(input.data?.campusId ?? null, "view_dashboard");
+  const db = erpRepo.getDatabase();
+
+  const studentRoles = db.tables.user_roles.filter(
+    (r) => r.role === "student" && r.campus_id === campusId,
+  ).length;
+  const teacherRoles = db.tables.user_roles.filter(
+    (r) => r.role === "teacher" && r.campus_id === campusId,
+  ).length;
+  const campusClasses = db.tables.classes.filter((c) => c.campus_id === campusId);
+  const classIds = new Set(campusClasses.map((c) => c.id));
+  const campusStudents = db.tables.students.filter(
+    (s) =>
+      (!s.status || s.status === "active") &&
+      (s.campus_id === campusId || (!s.campus_id && classIds.has(s.class_id))),
+  ).length;
+  const campusNotices = (db.tables.notice_items ?? []).filter(
+    (n) =>
+      (!n.campus_id || n.campus_id === campusId) &&
+      n.status !== "draft" &&
+      n.status !== "withdrawn",
+  ).length;
+  const recentHomework = db.tables.homework_items
+    .filter((h) => classIds.has(h.class_id))
+    .sort((a, b) =>
+      String(b.assigned_date ?? b.created_at ?? "").localeCompare(
+        String(a.assigned_date ?? a.created_at ?? ""),
+      ),
+    )
+    .slice(0, 5);
+
+  return {
+    campusId,
+    counts: {
+      students: campusStudents || studentRoles,
+      teachers: teacherRoles,
+      classes: campusClasses.length,
+      notices: campusNotices,
+    },
+    recentHomework,
+  };
+}
 
 /* ---------------- List users ---------------- */
-export const listCampusUsers = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator(
-    (input: { campusId?: string | null; role: "student" | "teacher"; search?: string }) => input,
-  )
-  .handler(async ({ data, context }) => {
-    const campusId = await resolveActingCampus(context as Ctx, data.campusId ?? null);
-    const admin = await loadAdminClient();
-    const { data: roleRows, error } = await admin
-      .from("user_roles")
-      .select("user_id")
-      .eq("role", data.role)
-      .eq("campus_id", campusId);
-    if (error) throw new Error(error.message);
-    const ids = (roleRows ?? []).map((r: any) => r.user_id);
-    if (ids.length === 0) return { campusId, users: [] as any[] };
-    let query = admin
-      .from("profiles")
-      .select("id, full_name, student_id, grade, house, avatar_url, created_at, campus_id")
-      .in("id", ids)
-      .order("full_name", { ascending: true });
-    if (data.search && data.search.trim()) {
-      const q = data.search.trim();
-      query = query.or(`full_name.ilike.%${q}%,student_id.ilike.%${q}%`);
-    }
-    const { data: profiles, error: pErr } = await query;
-    if (pErr) throw new Error(pErr.message);
-    return { campusId, users: profiles ?? [] };
-  });
+export async function listCampusUsers(input: {
+  data: {
+    campusId?: string | null;
+    role: "student" | "teacher";
+    search?: string;
+    includeInactive?: boolean;
+  };
+}) {
+  const { data } = input;
+  const campusId = resolveActingCampus(data.campusId ?? null, "manage_students_master");
+  const db = erpRepo.getDatabase();
+
+  const nonActiveStatuses = new Set([
+    "inactive",
+    "resigned",
+    "terminated",
+    "retired",
+    "suspended",
+    "transferred",
+  ]);
+
+  const ids = new Set(
+    db.tables.user_roles
+      .filter((r) => r.role === data.role && r.campus_id === campusId)
+      .map((r) => r.user_id),
+  );
+  const q = data.search?.trim().toLowerCase() ?? "";
+
+  const users = db.tables.profiles
+    .filter((p) => ids.has(p.id))
+    .filter((p) => {
+      if (data.role === "teacher" && !data.includeInactive) {
+        const sm = db.tables.staff_members.find((s) => s.user_id === p.id);
+        const hr = (db.tables.hr_employees ?? []).find((e) => e.user_id === p.id);
+        if (sm?.status && nonActiveStatuses.has(sm.status)) return false;
+        if (hr?.status && nonActiveStatuses.has(hr.status)) return false;
+      }
+      if (!q) return true;
+      return (
+        (p.full_name ?? "").toLowerCase().includes(q) ||
+        (p.student_id ?? "").toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => (a.full_name ?? "").localeCompare(b.full_name ?? ""));
+
+  return { campusId, users };
+}
 
 /* ---------------- Create user ---------------- */
 const createUserSchema = z.object({
@@ -124,104 +150,73 @@ const createUserSchema = z.object({
   house: z.string().trim().max(48).optional(),
 });
 
-export const createCampusUser = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input) => createUserSchema.parse(input))
-  .handler(async ({ data, context }) => {
-    const campusId = await resolveActingCampus(context as Ctx, data.campusId ?? null);
-    const admin = await loadAdminClient();
-    const { data: authData, error: authErr } = await admin.auth.admin.createUser({
-      email: data.email,
-      password: data.password,
-      email_confirm: true,
-      user_metadata: { full_name: data.fullName },
-    });
-    if (authErr || !authData.user)
-      throw new Error(authErr?.message ?? "Auth user was not created.");
-    try {
-      const { error: pErr } = await admin.from("profiles").upsert({
-        id: authData.user.id,
-        full_name: data.fullName,
-        campus_id: campusId,
-        student_id: data.role === "student" ? (data.studentId ?? null) : null,
-        grade: data.grade ?? null,
-        house: data.house ?? null,
-      });
-      if (pErr) throw pErr;
-      const { error: rErr } = await admin.from("user_roles").insert({
-        user_id: authData.user.id,
-        role: data.role,
-        campus_id: campusId,
-      });
-      if (rErr) throw rErr;
-    } catch (e) {
-      await admin.auth.admin.deleteUser(authData.user.id);
-      throw e instanceof Error ? e : new Error(String(e));
-    }
-    return { ok: true, id: authData.user.id, email: data.email };
+export async function createCampusUser(input: { data: z.input<typeof createUserSchema> }) {
+  const parsed = createUserSchema.parse(input.data);
+  const campusId = resolveActingCampus(parsed.campusId ?? null, "manage_students_master");
+  const user = erpRepo.createAccount({
+    fullName: parsed.fullName,
+    email: parsed.email,
+    password: parsed.password,
+    role: parsed.role,
+    campusId,
+    studentId: parsed.studentId,
+    grade: parsed.grade,
+    house: parsed.house,
   });
+  return { ok: true, id: user.id, email: user.email };
+}
 
 /* ---------------- Delete user ---------------- */
-export const deleteCampusUser = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: { campusId?: string | null; userId: string }) => input)
-  .handler(async ({ data, context }) => {
-    const campusId = await resolveActingCampus(context as Ctx, data.campusId ?? null);
-    const admin = await loadAdminClient();
-    // Verify target belongs to this campus
-    const { data: roles } = await admin
-      .from("user_roles")
-      .select("id")
-      .eq("user_id", data.userId)
-      .eq("campus_id", campusId);
-    if (!roles || roles.length === 0) throw new Error("User is not in this campus.");
-    const { error } = await admin.auth.admin.deleteUser(data.userId);
-    if (error) throw new Error(error.message);
-    return { ok: true };
-  });
+export async function deleteCampusUser(input: {
+  data: { campusId?: string | null; userId: string };
+}) {
+  const campusId = resolveActingCampus(input.data.campusId ?? null, "manage_students_master");
+  const actorUser = erpRepo.getCurrentUser();
+  if (actorUser?.id === input.data.userId) {
+    throw new Error("Cannot delete the currently signed-in account.");
+  }
+  const db = erpRepo.getDatabase();
+  const targetRoles = db.tables.user_roles.filter((r) => r.user_id === input.data.userId);
+  const actorRoles = actorUser ? erpRepo.getUserRoles(actorUser.id) : [];
+  if (
+    targetRoles.some((r) => r.role === "system_admin" || r.role === "ceo") &&
+    !actorRoles.includes("system_admin")
+  ) {
+    throw new Error(
+      "Forbidden: only a system admin may delete executive or system admin accounts.",
+    );
+  }
+  const belongs = targetRoles.some((r) => r.campus_id === campusId);
+  if (!belongs) throw new Error("User is not in this campus.");
+  erpRepo.deleteUserAccount(input.data.userId);
+  return { ok: true };
+}
 
 /* ---------------- Classes ---------------- */
-export const listCampusClasses = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: { campusId?: string | null } = {}) => input)
-  .handler(async ({ data, context }) => {
-    const campusId = await resolveActingCampus(context as Ctx, data.campusId ?? null);
-    const admin = await loadAdminClient();
-    const { data: classes, error } = await admin
-      .from("classes")
-      .select("id, grade, section, subject, class_teacher_id, created_at")
-      .eq("campus_id", campusId)
-      .order("grade", { ascending: true });
-    if (error) throw new Error(error.message);
-    const ids = (classes ?? []).map((c: any) => c.id);
-    let enrolCounts: Record<string, number> = {};
-    if (ids.length) {
-      const { data: enrols } = await admin
-        .from("student_enrollments")
-        .select("class_id")
-        .in("class_id", ids);
-      for (const r of enrols ?? []) enrolCounts[r.class_id] = (enrolCounts[r.class_id] ?? 0) + 1;
-    }
-    const teacherIds = Array.from(
-      new Set((classes ?? []).map((c: any) => c.class_teacher_id).filter(Boolean)),
-    );
-    let teachers: Record<string, string> = {};
-    if (teacherIds.length) {
-      const { data: profs } = await admin
-        .from("profiles")
-        .select("id, full_name")
-        .in("id", teacherIds);
-      for (const p of profs ?? []) teachers[p.id] = p.full_name ?? "—";
-    }
-    return {
-      campusId,
-      classes: (classes ?? []).map((c: any) => ({
-        ...c,
-        student_count: enrolCounts[c.id] ?? 0,
-        teacher_name: c.class_teacher_id ? (teachers[c.class_teacher_id] ?? null) : null,
-      })),
-    };
-  });
+export async function listCampusClasses(input: { data?: { campusId?: string | null } } = {}) {
+  const campusId = resolveActingCampus(input.data?.campusId ?? null, "view_dashboard");
+  const db = erpRepo.getDatabase();
+
+  const classes = db.tables.classes
+    .filter((c) => c.campus_id === campusId)
+    .sort((a, b) => a.grade.localeCompare(b.grade));
+
+  const enrolCounts: Record<string, number> = {};
+  for (const r of db.tables.student_enrollments) {
+    enrolCounts[r.class_id] = (enrolCounts[r.class_id] ?? 0) + 1;
+  }
+
+  const profileMap = new Map(db.tables.profiles.map((p) => [p.id, p.full_name ?? "—"]));
+
+  return {
+    campusId,
+    classes: classes.map((c) => ({
+      ...c,
+      student_count: enrolCounts[c.id] ?? 0,
+      teacher_name: c.class_teacher_id ? (profileMap.get(c.class_teacher_id) ?? null) : null,
+    })),
+  };
+}
 
 const createClassSchema = z.object({
   campusId: z.string().uuid().nullable().optional(),
@@ -230,78 +225,64 @@ const createClassSchema = z.object({
   subject: z.string().trim().max(48).optional(),
 });
 
-export const createClass = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input) => createClassSchema.parse(input))
-  .handler(async ({ data, context }) => {
-    const campusId = await resolveActingCampus(context as Ctx, data.campusId ?? null);
-    const admin = await loadAdminClient();
-    const { data: row, error } = await admin
-      .from("classes")
-      .insert({
-        campus_id: campusId,
-        grade: data.grade,
-        section: data.section,
-        subject: data.subject ?? null,
-      })
-      .select("id")
-      .single();
-    if (error) throw new Error(error.message);
-    return { ok: true, id: row.id };
+export async function createClass(input: { data: z.input<typeof createClassSchema> }) {
+  const data = createClassSchema.parse(input.data);
+  const campusId = resolveActingCampus(data.campusId ?? null, "manage_students_master");
+  const id = makeUuid();
+  const now = new Date().toISOString();
+  erpRepo.updateDatabase((db) => {
+    db.tables.classes.push({
+      id,
+      campus_id: campusId,
+      grade: data.grade,
+      section: data.section,
+      subject: data.subject ?? null,
+      class_teacher_id: null,
+      created_at: now,
+      updated_at: now,
+    });
   });
+  return { ok: true, id };
+}
 
-export const deleteClass = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: { campusId?: string | null; classId: string }) => input)
-  .handler(async ({ data, context }) => {
-    const campusId = await resolveActingCampus(context as Ctx, data.campusId ?? null);
-    const admin = await loadAdminClient();
-    const { data: cls } = await admin
-      .from("classes")
-      .select("id")
-      .eq("id", data.classId)
-      .eq("campus_id", campusId)
-      .maybeSingle();
-    if (!cls) throw new Error("Class not in this campus.");
-    const { error } = await admin.from("classes").delete().eq("id", data.classId);
-    if (error) throw new Error(error.message);
-    return { ok: true };
+export async function deleteClass(input: { data: { campusId?: string | null; classId: string } }) {
+  const campusId = resolveActingCampus(input.data.campusId ?? null, "manage_students_master");
+  erpRepo.updateDatabase((db) => {
+    const exists = db.tables.classes.some(
+      (c) => c.id === input.data.classId && c.campus_id === campusId,
+    );
+    if (!exists) throw new Error("Class not in this campus.");
+    const hasActiveStudents = db.tables.students.some(
+      (s) => s.class_id === input.data.classId && (!s.status || s.status === "active"),
+    );
+    if (hasActiveStudents) {
+      throw new Error("Transfer or withdraw active students from this class before deleting it.");
+    }
+    db.tables.classes = db.tables.classes.filter((c) => c.id !== input.data.classId);
+    db.tables.teacher_assignments = (db.tables.teacher_assignments ?? []).filter(
+      (ta) => ta.class_id !== input.data.classId,
+    );
+    db.tables.student_enrollments = (db.tables.student_enrollments ?? []).filter(
+      (en) => en.class_id !== input.data.classId,
+    );
   });
+  return { ok: true };
+}
 
 /* ---------------- Notices ---------------- */
-export const listCampusNotices = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: { campusId?: string | null } = {}) => input)
-  .handler(async ({ data, context }) => {
-    const campusId = await resolveActingCampus(context as Ctx, data.campusId ?? null);
-    const admin = await loadAdminClient();
-    const { data: notices, error } = await admin
-      .from("notices")
-      .select("id, title, body, pinned, audience, created_at, author_id")
-      .eq("campus_id", campusId)
-      .order("pinned", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(100);
-    if (error) throw new Error(error.message);
-    const authorIds = Array.from(
-      new Set((notices ?? []).map((n: any) => n.author_id).filter(Boolean)),
-    );
-    let authors: Record<string, string> = {};
-    if (authorIds.length) {
-      const { data: profs } = await admin
-        .from("profiles")
-        .select("id, full_name")
-        .in("id", authorIds);
-      for (const p of profs ?? []) authors[p.id] = p.full_name ?? "—";
-    }
-    return {
-      campusId,
-      notices: (notices ?? []).map((n: any) => ({
-        ...n,
-        author_name: authors[n.author_id] ?? "—",
-      })),
-    };
-  });
+export async function listCampusNotices(input: { data?: { campusId?: string | null } } = {}) {
+  const campusId = resolveActingCampus(input.data?.campusId ?? null, "view_dashboard");
+  const db = erpRepo.getDatabase();
+  const profileMap = new Map(db.tables.profiles.map((p) => [p.id, p.full_name ?? "—"]));
+  const notices = db.tables.notices
+    .filter((n) => n.campus_id === campusId)
+    .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)))
+    .map((n) => ({
+      ...n,
+      author_name: profileMap.get(n.author_id) ?? "—",
+    }));
+  return { campusId, notices };
+}
 
 const createNoticeSchema = z.object({
   campusId: z.string().uuid().nullable().optional(),
@@ -311,107 +292,98 @@ const createNoticeSchema = z.object({
   audience: z.enum(["campus", "students", "teachers", "parents"]).optional(),
 });
 
-export const createNotice = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input) => createNoticeSchema.parse(input))
-  .handler(async ({ data, context }) => {
-    const campusId = await resolveActingCampus(context as Ctx, data.campusId ?? null);
-    const admin = await loadAdminClient();
-    const { data: row, error } = await admin
-      .from("notices")
-      .insert({
-        campus_id: campusId,
-        author_id: (context as Ctx).userId,
-        title: data.title,
-        body: data.body ?? null,
-        pinned: data.pinned ?? false,
-        audience: data.audience ?? "campus",
-      })
-      .select("id")
-      .single();
-    if (error) throw new Error(error.message);
-    return { ok: true, id: row.id };
+export async function createNotice(input: { data: z.input<typeof createNoticeSchema> }) {
+  const data = createNoticeSchema.parse(input.data);
+  const campusId = resolveActingCampus(data.campusId ?? null, "create_notices");
+  const user = erpRepo.getCurrentUser();
+  const id = makeUuid();
+  const now = new Date().toISOString();
+  erpRepo.updateDatabase((db) => {
+    db.tables.notices.unshift({
+      id,
+      campus_id: campusId,
+      author_id: user?.id ?? null,
+      title: data.title,
+      body: data.body ?? null,
+      pinned: data.pinned ?? false,
+      audience: data.audience ?? "campus",
+      created_at: now,
+      updated_at: now,
+    });
   });
+  return { ok: true, id };
+}
 
-export const deleteNotice = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: { campusId?: string | null; noticeId: string }) => input)
-  .handler(async ({ data, context }) => {
-    const campusId = await resolveActingCampus(context as Ctx, data.campusId ?? null);
-    const admin = await loadAdminClient();
-    const { error } = await admin
-      .from("notices")
-      .delete()
-      .eq("id", data.noticeId)
-      .eq("campus_id", campusId);
-    if (error) throw new Error(error.message);
-    return { ok: true };
+export async function deleteNotice(input: {
+  data: { campusId?: string | null; noticeId: string };
+}) {
+  const campusId = resolveActingCampus(input.data.campusId ?? null, "create_notices");
+  erpRepo.updateDatabase((db) => {
+    const exists = db.tables.notices.some(
+      (n) => n.id === input.data.noticeId && n.campus_id === campusId,
+    );
+    if (!exists) throw new Error("Notice not in this campus.");
+    db.tables.notices = db.tables.notices.filter(
+      (n) => !(n.id === input.data.noticeId && n.campus_id === campusId),
+    );
   });
+  return { ok: true };
+}
 
 /* ---------------- Attendance overview ---------------- */
-export const getAttendanceOverview = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: { campusId?: string | null } = {}) => input)
-  .handler(async ({ data, context }) => {
-    const campusId = await resolveActingCampus(context as Ctx, data.campusId ?? null);
-    const admin = await loadAdminClient();
-    const { data: classes } = await admin
-      .from("classes")
-      .select("id, grade, section")
-      .eq("campus_id", campusId);
-    const classIds = (classes ?? []).map((c: any) => c.id);
-    if (classIds.length === 0) return { campusId, days: [], classes: [] };
-    const since = new Date();
-    since.setDate(since.getDate() - 6);
-    const sinceStr = since.toISOString().slice(0, 10);
-    const { data: records } = await admin
-      .from("attendance_records")
-      .select("class_id, date, status")
-      .in("class_id", classIds)
-      .gte("date", sinceStr);
-    const byDay: Record<string, { present: number; absent: number; late: number; total: number }> =
-      {};
-    const byClass: Record<string, { present: number; total: number }> = {};
-    const today = new Date().toISOString().slice(0, 10);
-    for (const r of records ?? []) {
-      const d = byDay[r.date] ?? { present: 0, absent: 0, late: 0, total: 0 };
-      d.total++;
-      if (r.status === "present") d.present++;
-      else if (r.status === "late") d.late++;
-      else d.absent++;
-      byDay[r.date] = d;
-      if (r.date === today) {
-        const c = byClass[r.class_id] ?? { present: 0, total: 0 };
-        c.total++;
-        if (r.status === "present") c.present++;
-        byClass[r.class_id] = c;
-      }
-    }
-    const days: any[] = [];
-    for (let i = 6; i >= 0; i--) {
-      const dt = new Date();
-      dt.setDate(dt.getDate() - i);
-      const key = dt.toISOString().slice(0, 10);
-      const d = byDay[key] ?? { present: 0, absent: 0, late: 0, total: 0 };
-      days.push({
-        date: key,
-        ...d,
-        rate: d.total ? Math.round((d.present / d.total) * 100) : null,
-      });
-    }
-    const classRows = (classes ?? []).map((c: any) => {
-      const s = byClass[c.id] ?? { present: 0, total: 0 };
-      return {
-        id: c.id,
-        grade: c.grade,
-        section: c.section,
-        present: s.present,
-        total: s.total,
-        rate: s.total ? Math.round((s.present / s.total) * 100) : null,
-      };
+export async function getAttendanceOverview(input: { data?: { campusId?: string | null } } = {}) {
+  const campusId = resolveActingCampus(input.data?.campusId ?? null, "view_dashboard");
+  const db = erpRepo.getDatabase();
+  const classes = db.tables.classes.filter((c) => c.campus_id === campusId);
+  if (classes.length === 0) return { campusId, days: [], classes: [] };
+
+  const tz = getSchoolTimezone(db);
+  const todayIso = getTodayInTimeZone(tz).iso;
+  const students = db.tables.students ?? [];
+  const attendanceRecords = db.tables.attendance_records ?? [];
+  const attendanceDays = db.tables.attendance_days ?? [];
+
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const key = shiftIsoDay(todayIso, -i);
+    const reconciled = computeReconciledClassAttendance({
+      classes,
+      students,
+      attendanceRecords,
+      attendanceDays,
+      date: key,
     });
-    return { campusId, days, classes: classRows };
+    days.push({
+      date: key,
+      present: reconciled.present,
+      absent: reconciled.absent,
+      late: reconciled.late,
+      excused: reconciled.excused,
+      total: reconciled.markedCount,
+      rate: reconciled.attendancePct,
+    });
+  }
+
+  const todaySummary = computeReconciledClassAttendance({
+    classes,
+    students,
+    attendanceRecords,
+    attendanceDays,
+    date: todayIso,
   });
+
+  const classRows = todaySummary.classes.map((c) => ({
+    id: c.classId,
+    grade: c.grade,
+    section: c.section,
+    present: c.present + c.late,
+    total: c.markedCount,
+    activeStudents: c.activeStudents,
+    rate: c.attendancePct,
+  }));
+
+  return { campusId, days, classes: classRows };
+}
 
 /* ---------------- Homework oversight ---------------- */
 const listHomeworkSchema = z.object({
@@ -421,68 +393,94 @@ const listHomeworkSchema = z.object({
   teacherId: z.string().uuid().optional(),
 });
 
-export const listCampusHomework = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input) => listHomeworkSchema.parse(input))
-  .handler(async ({ data, context }) => {
-    const campusId = await resolveActingCampus(context as Ctx, data.campusId ?? null);
-    const admin = await loadAdminClient();
+export async function listCampusHomework(input: { data: z.input<typeof listHomeworkSchema> }) {
+  const data = listHomeworkSchema.parse(input.data);
+  const campusId = resolveActingCampus(data.campusId ?? null, [
+    "manage_homework",
+    "view_all_branch_classes",
+  ]);
+  const db = erpRepo.getDatabase();
 
-    const { data: classes } = await admin
-      .from("classes")
-      .select("id, grade, section")
-      .eq("campus_id", campusId);
-    const classIds = (classes ?? []).map((c: any) => c.id);
-    if (classIds.length === 0)
-      return { campusId, homework: [] as any[], teachers: [] as any[], grades: [] as string[] };
+  const classes = db.tables.classes.filter((c) => c.campus_id === campusId);
+  const classMap = new Map(classes.map((c) => [c.id, c]));
+  const profileMap = new Map(db.tables.profiles.map((p) => [p.id, p.full_name ?? "—"]));
+  const staffMap = new Map(db.tables.staff_members.map((s) => [s.id, s]));
 
-    let query = admin
-      .from("homework")
-      .select(
-        "id, title, subject, description, due_date, status, created_at, teacher_id, class_id, classes!inner(grade, section)",
-      )
-      .in("class_id", classIds)
-      .order("created_at", { ascending: false });
-
-    if (data.grade) {
-      query = query.eq("classes.grade", data.grade);
+  const resolveTeacher = (h: Record<string, unknown>) => {
+    if (h.author_name) return String(h.author_name);
+    if (typeof h.author_user_id === "string" && profileMap.has(h.author_user_id)) {
+      return profileMap.get(h.author_user_id) ?? "—";
     }
-    if (data.teacherId) {
-      query = query.eq("teacher_id", data.teacherId);
+    const staff = typeof h.staff_id === "string" ? staffMap.get(h.staff_id) : undefined;
+    if (staff?.full_name) return staff.full_name;
+    if (typeof h.teacher_id === "string" && profileMap.has(h.teacher_id)) {
+      return profileMap.get(h.teacher_id) ?? "—";
     }
-    if (data.search && data.search.trim()) {
-      const q = data.search.trim();
-      query = query.or(`title.ilike.%${q}%,subject.ilike.%${q}%,description.ilike.%${q}%`);
+    return "—";
+  };
+
+  const resolveTeacherKey = (h: Record<string, unknown>): string | null => {
+    if (h.author_user_id) return String(h.author_user_id);
+    if (typeof h.staff_id === "string") {
+      const staff = staffMap.get(h.staff_id);
+      if (staff?.user_id) return staff.user_id;
+      return h.staff_id;
     }
+    return h.teacher_id ? String(h.teacher_id) : null;
+  };
 
-    const { data: homework, error } = await query.limit(200);
-    if (error) throw new Error(error.message);
+  const q = data.search?.trim().toLowerCase() ?? "";
+  const homework = db.tables.homework_items
+    .filter((h) => classMap.has(h.class_id))
+    .filter((h) => {
+      const cls = classMap.get(h.class_id);
+      if (data.grade && cls?.grade !== data.grade) return false;
+      const tKey = resolveTeacherKey(h);
+      if (data.teacherId && tKey !== data.teacherId) return false;
+      if (q) {
+        const hay =
+          `${h.topic ?? ""} ${h.chapter ?? ""} ${h.subject ?? ""} ${h.description ?? ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    })
+    .sort(
+      (a, b) =>
+        String(b.assigned_date ?? b.created_at ?? "").localeCompare(
+          String(a.assigned_date ?? a.created_at ?? ""),
+        ) || String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")),
+    )
+    .slice(0, 200);
 
-    const teacherIds = Array.from(
-      new Set((homework ?? []).map((h: any) => h.teacher_id).filter(Boolean)),
-    );
-    const { data: profiles } = await admin
-      .from("profiles")
-      .select("id, full_name")
-      .in("id", teacherIds);
-    const teachersMap: Record<string, string> = {};
-    for (const p of profiles ?? []) teachersMap[p.id] = p.full_name ?? "—";
+  const teacherMap = new Map<string, string>();
+  for (const h of homework) {
+    const key = resolveTeacherKey(h);
+    if (key && !teacherMap.has(key)) teacherMap.set(key, resolveTeacher(h));
+  }
+  const grades = Array.from(new Set(classes.map((c) => c.grade))).sort();
 
-    const gradesSet = new Set<string>();
-    for (const h of homework ?? []) {
-      const cls = h.classes as { grade: string; section: string } | null;
-      if (cls?.grade) gradesSet.add(cls.grade);
-    }
-
-    return {
-      campusId,
-      homework: (homework ?? []).map((h: any) => ({
-        ...h,
-        teacher_name: teachersMap[h.teacher_id] ?? "—",
-        class_grade: (h.classes as { grade?: string })?.grade ?? "—",
-        class_section: (h.classes as { section?: string })?.section ?? "—",
-      })),
-      teachers: Object.entries(teachersMap).map(([id, full_name]) => ({ id, full_name })),
-      grades: Array.from(gradesSet).sort(),
-    };
-  });
+  return {
+    campusId,
+    homework: homework.map((h) => {
+      const cls = classMap.get(h.class_id);
+      return {
+        id: String(h.id ?? ""),
+        title: String(h.topic || h.chapter || h.subject || "Homework"),
+        chapter: (h.chapter as string | null) ?? null,
+        subject: (h.subject as string | null) ?? null,
+        description: (h.description as string | null) ?? null,
+        status: String(h.status ?? "published"),
+        assigned_date:
+          (h.assigned_date as string | null) ?? String(h.created_at ?? "").slice(0, 10),
+        due_date: (h.due_date as string | null) ?? null,
+        attachments_count: Array.isArray(h.attachments) ? h.attachments.length : 0,
+        created_at: String(h.created_at ?? ""),
+        teacher_name: resolveTeacher(h),
+        class_grade: cls?.grade ?? "—",
+        class_section: cls?.section ?? "—",
+      };
+    }),
+    teachers: Array.from(teacherMap.entries()).map(([id, full_name]) => ({ id, full_name })),
+    grades,
+  };
+}

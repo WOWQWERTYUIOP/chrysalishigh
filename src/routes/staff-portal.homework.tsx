@@ -1,33 +1,71 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { BookOpen, Search, FilterX } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { BookOpen, FilterX, Paperclip } from "lucide-react";
 import { listCampusHomework } from "@/lib/staff-admin.functions";
+import { subscribeHomeworkUpdates } from "@/lib/school-api";
 import { PortalPageHeader } from "@/components/portal/coming-soon";
 import { SmoothSearchInput } from "@/components/ui/smooth-input";
 
 export const Route = createFileRoute("/staff-portal/homework")({
+  validateSearch: (search: Record<string, unknown>): { homeworkId?: string } => ({
+    homeworkId:
+      typeof search.homeworkId === "string" && search.homeworkId ? search.homeworkId : undefined,
+  }),
   component: StaffHomework,
 });
 
 function StaffHomework() {
+  const qc = useQueryClient();
+  const { homeworkId } = Route.useSearch();
   const [search, setSearch] = useState("");
   const [grade, setGrade] = useState("");
   const [teacherId, setTeacherId] = useState("");
+  const [highlightedId, setHighlightedId] = useState<string | null>(homeworkId ?? null);
 
-  const listFn = useServerFn(listCampusHomework);
+  useEffect(() => {
+    return subscribeHomeworkUpdates(() => {
+      void qc.invalidateQueries({ queryKey: ["staff-homework"] });
+    });
+  }, [qc]);
+
   const { data, isLoading, error } = useQuery({
     queryKey: ["staff-homework", search, grade, teacherId],
-    queryFn: () => listFn({ data: { search, grade, teacherId } }),
+    queryFn: () => listCampusHomework({ data: { search, grade, teacherId } }),
     staleTime: 30_000,
   });
 
-  const homework = data?.homework ?? [];
+  const homework = useMemo(() => data?.homework ?? [], [data?.homework]);
   const teachers = data?.teachers ?? [];
   const grades = data?.grades ?? [];
 
   const hasFilters = search || grade || teacherId;
+
+  useEffect(() => {
+    if (!homeworkId) return;
+    const found = homework.some((h) => h.id === homeworkId);
+    if (!found && hasFilters) {
+      setSearch("");
+      setGrade("");
+      setTeacherId("");
+      return;
+    }
+    if (!found) return;
+    setHighlightedId(homeworkId);
+    const scrollTimer = window.setTimeout(() => {
+      const el = document.querySelector(`[data-homework-id="${homeworkId}"]`);
+      if (el instanceof HTMLElement) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, 80);
+    const clearTimer = window.setTimeout(() => {
+      setHighlightedId((prev) => (prev === homeworkId ? null : prev));
+    }, 4500);
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [homeworkId, homework, hasFilters]);
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-8">
@@ -113,7 +151,12 @@ function StaffHomework() {
           {homework.map((h) => (
             <li
               key={h.id}
-              className="rounded-[16px] border border-line bg-paper p-4 transition hover:border-[color:var(--signal)]/40"
+              data-homework-id={h.id}
+              className={`rounded-[16px] border bg-paper p-4 transition hover:border-[color:var(--signal)]/40 ${
+                highlightedId === h.id
+                  ? "border-[color:var(--signal)] ring-2 ring-[color:var(--signal)]/30 shadow-sm"
+                  : "border-line"
+              }`}
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
@@ -125,9 +168,15 @@ function StaffHomework() {
                       </span>
                     )}
                     <StatusBadge status={h.status} />
+                    {h.attachments_count > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-line bg-paper-2 px-2 py-0.5 text-[10px] font-medium text-[color:var(--ink-soft)]">
+                        <Paperclip className="h-3 w-3" /> {h.attachments_count}
+                      </span>
+                    )}
                   </div>
                   <div className="mt-1 text-xs text-[color:var(--ink-soft)]">
                     Class {h.class_grade} · Section {h.class_section} · Posted by {h.teacher_name}
+                    {h.chapter ? ` · ${h.chapter}` : ""}
                   </div>
                   {h.description && (
                     <p className="mt-2 line-clamp-2 text-sm text-[color:var(--ink-soft)]">
@@ -144,7 +193,7 @@ function StaffHomework() {
                     <div className="text-xs text-[color:var(--ink-soft)]">No due date</div>
                   )}
                   <div className="mt-0.5 text-[10px] text-[color:var(--ink-soft)]">
-                    {new Date(h.created_at).toLocaleDateString()}
+                    Assigned {new Date(h.assigned_date || h.created_at).toLocaleDateString()}
                   </div>
                 </div>
               </div>
